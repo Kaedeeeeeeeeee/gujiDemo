@@ -1,0 +1,4600 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>谷积 V2 家长端 Demo</title>
+<style>
+  :root {
+    --bg: #FCFAF4;
+    --green: #9CCC64;
+    --green-dark: #7BB342;
+    --blue: #76B6E1;
+    --red: #EC4C37;
+    --yellow: #EEC060;
+    --orange: #E29767;
+    --purple: #D098C2;
+    --cyan: #51BEBF;
+    --gray900: #272737;
+    --gray700: #4D4C5E;
+    --gray500: #757588;
+    --gray300: #A1A0B4;
+    --gray100: #CFCEE3;
+    --gray50: #E5E4F2;
+    --radius: 8px;
+    --radius-lg: 16px;
+    --shadow: 0 2px 12px rgba(39,39,55,0.08);
+    --shadow-lg: 0 4px 24px rgba(39,39,55,0.12);
+    --page-cream: #FFFDF7;
+    --page-edge: #E8E0D0;
+    --diary-cover: #B8D8F0;
+    --diary-cover-dark: #94C4E0;
+    --diary-spine: #A0CBE8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, "PingFang SC", "SF Pro Display", "Helvetica Neue", sans-serif;
+    background: #f0efe8;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 20px 0;
+  }
+
+  .phone-frame {
+    width: 375px;
+    min-height: 812px;
+    background: var(--bg);
+    border-radius: 40px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.15), inset 0 0 0 2px rgba(0,0,0,0.05);
+    transition: none;
+  }
+  .phone-frame.quiz-rotated {
+    transform: rotate(-90deg);
+    transform-origin: center center;
+  }
+
+  .status-bar {
+    height: 54px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 28px 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--gray900);
+  }
+  .status-bar-icons { display: flex; gap: 5px; align-items: center; }
+  .status-bar-icons svg { width: 16px; height: 16px; }
+
+  .app-content {
+    padding: 0 20px 24px;
+    overflow-y: auto;
+    height: calc(812px - 54px - 83px);
+  }
+
+  .tab-bar {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 83px;
+    background: white;
+    border-top: 1px solid var(--gray50);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 0 16px;
+    border-radius: 0 0 40px 40px;
+  }
+  .nav-big-btn {
+    flex: 1;
+    height: 48px;
+    border: none;
+    border-radius: 12px;
+    background: #C4A6C8;
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    letter-spacing: 1px;
+    transition: opacity 0.15s;
+  }
+  .nav-big-btn:active { opacity: 0.8; }
+  .sub-page-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 14px;
+    color: var(--gray400);
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 4px 0;
+    font-family: inherit;
+    margin-bottom: 4px;
+  }
+  .sub-page-back:active { opacity: 0.6; }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gray500);
+    margin: 20px 0 10px;
+    letter-spacing: 1px;
+  }
+
+  /* ========== Greeting + Insight Inline ========== */
+  .greeting-row {
+    margin-top: 4px; margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .greeting h1 { font-size: 24px; font-weight: 700; color: var(--gray900); }
+  .greeting p { font-size: 14px; color: var(--gray500); margin-top: 2px; }
+  .insight-badge {
+    flex-shrink: 0;
+    background: linear-gradient(135deg, var(--green), var(--cyan));
+    border-radius: 14px;
+    padding: 8px 14px;
+    box-shadow: var(--shadow);
+    margin-top: 2px;
+    text-align: right;
+  }
+  .insight-badge .insight-top {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    justify-content: flex-end;
+  }
+  .insight-badge .insight-label-mini {
+    font-size: 10px;
+    color: rgba(255,255,255,0.8);
+  }
+  .insight-badge .insight-num {
+    font-size: 20px;
+    font-weight: 700;
+    color: white;
+  }
+  .insight-badge .insight-sub {
+    font-size: 10px;
+    color: rgba(255,255,255,0.75);
+    margin-top: 2px;
+  }
+
+  /* ========== Child Status Card (Pixel Art) ========== */
+  .status-card {
+    background: #1a1a2e;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: 4px;
+    position: relative;
+    box-shadow: var(--shadow-lg);
+  }
+  .pixel-scene-wrapper {
+    position: relative;
+    width: 100%;
+    height: 220px;
+    overflow: hidden;
+  }
+  .pixel-scene-wrapper canvas {
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    display: block;
+  }
+  .status-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    background: linear-gradient(rgba(26,26,46,0.85), transparent);
+    padding: 10px 14px 28px;
+    z-index: 3;
+  }
+  .status-overlay .child-name-pixel {
+    font-size: 14px;
+    font-weight: 700;
+    color: white;
+    font-family: monospace;
+    letter-spacing: 1px;
+  }
+  .status-overlay .child-activity {
+    font-size: 11px;
+    color: rgba(255,255,255,0.7);
+    margin-top: 3px;
+    line-height: 1.4;
+    font-family: monospace;
+  }
+  .status-bottom {
+    padding: 8px 14px 10px;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    background: #1a1a2e;
+  }
+  .dim-tag {
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 500;
+    font-family: monospace;
+    letter-spacing: 0.5px;
+  }
+  .dim-tag.good { background: rgba(156,204,100,0.2); color: #9CCC64; }
+  .dim-tag.warn { background: rgba(236,76,55,0.2); color: #EC4C37; }
+  .dim-tag.neutral { background: rgba(118,182,225,0.2); color: #76B6E1; }
+
+  /* ========== Calendar Strip ========== */
+  .calendar-strip {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 4px 0 8px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .calendar-strip::-webkit-scrollbar { display: none; }
+  .cal-day {
+    flex-shrink: 0;
+    width: 44px;
+    padding: 6px 0 8px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: white;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    border: 2px solid transparent;
+  }
+  .cal-day:active { transform: scale(0.95); }
+  .cal-day .cal-date {
+    font-size: 9px;
+    color: var(--gray300);
+    font-weight: 500;
+  }
+  .cal-day .cal-num {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--gray700);
+    line-height: 1;
+  }
+  .cal-day .cal-dots {
+    display: flex;
+    gap: 2px;
+    margin-top: 2px;
+    height: 5px;
+    align-items: center;
+  }
+  .cal-day .cal-dots span {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+  }
+  /* states */
+  .cal-day.cal-completed {
+    background: #F1F8E9;
+  }
+  .cal-day.cal-completed .cal-num { color: var(--green-dark); }
+  .cal-day.cal-has-failed {
+    background: #FFF0EE;
+  }
+  .cal-day.cal-has-failed .cal-num { color: var(--red); }
+  .cal-day.cal-today {
+    background: linear-gradient(135deg, var(--yellow), var(--orange));
+    border-color: var(--orange);
+    box-shadow: 0 2px 8px rgba(226,151,103,0.3);
+  }
+  .cal-day.cal-today .cal-date { color: rgba(255,255,255,0.8); }
+  .cal-day.cal-today .cal-num { color: white; }
+  .cal-day.cal-locked {
+    background: var(--gray50);
+    opacity: 0.5;
+    cursor: default;
+  }
+  .cal-day.cal-locked .cal-num { color: var(--gray300); }
+  .cal-day.cal-active {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 2px rgba(118,182,225,0.3);
+  }
+
+  /* ========== STORYBOOK ========== */
+  .book-wrapper {
+    margin-top: 12px;
+    perspective: 1200px;
+  }
+
+  .book {
+    position: relative;
+    width: 100%;
+    min-height: 380px;
+    background: linear-gradient(160deg, var(--diary-cover), var(--diary-cover-dark));
+    border-radius: 6px 14px 14px 6px;
+    box-shadow:
+      inset 6px 0 12px rgba(0,0,0,0.1),
+      0 6px 24px rgba(0,0,0,0.12),
+      0 2px 0 #7FBAD8,
+      0 4px 0 #6AAAC8;
+    padding: 6px 6px 6px 12px;
+  }
+
+  /* Spine with stitching effect */
+  .book::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 12px;
+    background: linear-gradient(90deg,
+      rgba(0,0,0,0.12) 0%,
+      rgba(0,0,0,0.04) 40%,
+      rgba(255,255,255,0.15) 60%,
+      rgba(0,0,0,0.02) 100%
+    );
+    border-radius: 6px 0 0 6px;
+    z-index: 2;
+  }
+
+  /* Page stack on right edge */
+  .book::after {
+    content: '';
+    position: absolute;
+    right: 3px; top: 8px; bottom: 8px;
+    width: 4px;
+    background: repeating-linear-gradient(
+      to bottom,
+      var(--page-cream) 0px,
+      var(--page-cream) 2px,
+      var(--page-edge) 2px,
+      var(--page-edge) 3px
+    );
+    border-radius: 0 2px 2px 0;
+    z-index: 1;
+  }
+
+  /* Decorative sticker/tape on cover */
+  .book-sticker {
+    position: absolute;
+    top: -4px; left: 50%;
+    transform: translateX(-50%) rotate(-1deg);
+    background: rgba(255,255,255,0.6);
+    padding: 2px 20px;
+    font-size: 9px;
+    color: var(--gray500);
+    z-index: 3;
+    border-radius: 0 0 3px 3px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+
+  .book-header {
+    background: rgba(255,255,255,0.2);
+    border-radius: 2px 10px 10px 2px;
+    padding: 8px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+  .book-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.95);
+    letter-spacing: 0.5px;
+  }
+  .book-progress {
+    font-size: 11px;
+    color: rgba(255,255,255,0.7);
+  }
+
+  /* Page area */
+  .page-container {
+    position: relative;
+    overflow: hidden;
+    border-radius: 2px 8px 8px 2px;
+  }
+
+  .page {
+    background: var(--page-cream);
+    border-radius: 2px 8px 8px 2px;
+    min-height: 330px;
+    padding: 20px 20px 20px 36px;
+    position: relative;
+    /* Lined paper effect */
+    background-image:
+      /* red margin line */
+      linear-gradient(90deg, transparent 30px, rgba(236,76,55,0.15) 30px, rgba(236,76,55,0.15) 31px, transparent 31px),
+      /* horizontal lines */
+      repeating-linear-gradient(
+        transparent 0px,
+        transparent 27px,
+        rgba(100,160,220,0.12) 27px,
+        rgba(100,160,220,0.12) 28px
+      );
+    box-shadow:
+      inset -2px 0 4px rgba(0,0,0,0.03),
+      inset 0 0 20px rgba(0,0,0,0.01);
+    transition: opacity 0.3s, transform 0.3s;
+  }
+
+  /* Page fold corner */
+  .page::after {
+    content: '';
+    position: absolute;
+    bottom: 0; right: 0;
+    width: 22px; height: 22px;
+    background: linear-gradient(135deg, var(--page-cream) 50%, var(--page-edge) 50%);
+    border-radius: 0 0 8px 0;
+    box-shadow: -2px -2px 4px rgba(0,0,0,0.03);
+  }
+
+  /* Failed/dark page — smudged/sad look */
+  .page.failed-page {
+    background: #EDE9E3;
+    background-image:
+      repeating-linear-gradient(
+        transparent 0px,
+        transparent 27px,
+        rgba(0,0,0,0.04) 27px,
+        rgba(0,0,0,0.04) 28px
+      );
+  }
+  .page.failed-page::after {
+    background: linear-gradient(135deg, #EDE9E3 50%, #D5CFC7 50%);
+  }
+
+  /* Locked page */
+  .page.locked-page {
+    background: #F0ECE6;
+    background-image: none;
+  }
+  .page.locked-page::after {
+    background: linear-gradient(135deg, #F0ECE6 50%, #DDD8D0 50%);
+  }
+
+  /* Page day header */
+  .page-day-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed rgba(0,0,0,0.08);
+  }
+  .page-day {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--gray900);
+  }
+  .page-age {
+    font-size: 12px;
+    color: var(--green-dark);
+    font-weight: 600;
+    background: rgba(156,204,100,0.12);
+    padding: 3px 10px;
+    border-radius: 10px;
+  }
+  .page.failed-page .page-age {
+    color: var(--gray500);
+    background: rgba(0,0,0,0.06);
+  }
+
+  /* Page illustration area */
+  .page-illustration {
+    width: 100%;
+    height: 100px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 52px;
+    margin-bottom: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .page-illustration.scene-green {
+    background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 50%, #A5D6A7 100%);
+  }
+  .page-illustration.scene-yellow {
+    background: linear-gradient(135deg, #FFF9C4 0%, #FFE082 50%, #FFD54F 100%);
+  }
+  .page-illustration.scene-blue {
+    background: linear-gradient(135deg, #E3F2FD 0%, #90CAF9 50%, #64B5F6 100%);
+  }
+  .page-illustration.scene-gray {
+    background: linear-gradient(135deg, #E0E0E0 0%, #BDBDBD 50%, #9E9E9E 100%);
+    filter: saturate(0.2);
+  }
+  .page-illustration.scene-warm {
+    background: linear-gradient(135deg, #FFF3E0 0%, #FFCC80 50%, #FFB74D 100%);
+  }
+  .page-illustration.scene-purple {
+    background: linear-gradient(135deg, #F3E5F5 0%, #CE93D8 50%, #BA68C8 100%);
+  }
+  .page-illustration.scene-locked {
+    background: linear-gradient(135deg, #EEEEEE, #E0E0E0);
+  }
+  /* Decorative watercolor blobs in illustration */
+  .page-illustration::before {
+    content: '';
+    position: absolute;
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    top: -10px; left: 20px;
+    filter: blur(10px);
+  }
+
+  /* Story text on completed pages */
+  .page-story {
+    font-size: 14px;
+    color: var(--gray700);
+    line-height: 1.8;
+  }
+  .page.failed-page .page-story {
+    color: var(--gray500);
+    font-style: italic;
+  }
+
+  /* Current event page action button */
+  .page-action-btn {
+    display: block;
+    width: 100%;
+    margin-top: 16px;
+    padding: 14px 20px;
+    background: linear-gradient(135deg, var(--green), var(--green-dark));
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+    box-shadow: 0 2px 8px rgba(124,179,66,0.3);
+    letter-spacing: 1px;
+  }
+  .page-action-btn:active {
+    transform: scale(0.97);
+    box-shadow: 0 1px 4px rgba(124,179,66,0.3);
+  }
+
+  .page-event-desc {
+    font-size: 14px;
+    color: var(--gray700);
+    line-height: 1.8;
+    margin-bottom: 4px;
+  }
+
+  .page-prompt {
+    margin-top: 10px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--gray300);
+    font-style: italic;
+  }
+
+  /* Locked page content */
+  .locked-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 200px;
+    color: var(--gray300);
+  }
+  .locked-content .lock-big { font-size: 40px; margin-bottom: 12px; opacity: 0.5; }
+  .locked-content p { font-size: 13px; }
+
+  /* Page navigation */
+  .page-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+    padding: 0 4px;
+  }
+  .page-nav-btn {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    border-radius: 50%;
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    color: rgba(255,255,255,0.8);
+    font-size: 16px;
+    transition: all 0.2s;
+  }
+  .page-nav-btn:hover { background: rgba(255,255,255,0.3); }
+  .page-nav-btn:disabled { opacity: 0.3; pointer-events: none; }
+  .page-dots {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+  .page-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .page-dot.active { background: rgba(255,255,255,0.9); width: 18px; border-radius: 4px; }
+  .page-dot.completed-dot { background: rgba(156,204,100,0.6); }
+  .page-dot.failed-dot { background: rgba(236,76,55,0.5); }
+  .page-dot.current-dot { background: var(--yellow); }
+  .page-dot.locked-dot { background: rgba(255,255,255,0.15); }
+
+  /* ========== Push Notification Overlay ========== */
+  .notification-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.3);
+    z-index: 100;
+    display: none;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .notification-overlay.show { display: block; }
+  .push-notification {
+    margin: 60px 12px 0;
+    background: rgba(255,255,255,0.97);
+    border-radius: 20px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    animation: slideDown 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    cursor: pointer;
+  }
+  @keyframes slideDown {
+    from { transform: translateY(-100px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .notif-avatar {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--yellow), var(--orange));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+  }
+  .notif-content { flex: 1; }
+  .notif-header { display: flex; justify-content: space-between; align-items: center; }
+  .notif-header .app-name { font-size: 13px; font-weight: 600; color: var(--gray700); }
+  .notif-header .notif-time { font-size: 11px; color: var(--gray300); }
+  .notif-body { font-size: 14px; color: var(--gray900); margin-top: 4px; line-height: 1.5; }
+
+  /* ========== Task Detail Modal ========== */
+  .modal-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 200;
+    display: none;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+  .modal-overlay.show { display: flex; align-items: flex-end; }
+  .modal-sheet {
+    background: var(--bg);
+    border-radius: 24px 24px 0 0;
+    width: 100%;
+    max-height: 75%;
+    padding: 20px;
+    animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    overflow-y: auto;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  .modal-handle {
+    width: 36px; height: 4px;
+    background: var(--gray100);
+    border-radius: 2px;
+    margin: 0 auto 16px;
+  }
+  .modal-scene {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .modal-scene .scene-emoji { font-size: 40px; margin-bottom: 12px; }
+  .modal-scene h2 { font-size: 18px; font-weight: 600; color: var(--gray900); margin-bottom: 8px; }
+  .modal-scene p { font-size: 14px; color: var(--gray700); line-height: 1.6; }
+  .choice-list { display: flex; flex-direction: column; gap: 10px; }
+  .choice-btn {
+    background: white;
+    border: 2px solid var(--gray50);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    font-size: 14px;
+    color: var(--gray900);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    line-height: 1.5;
+  }
+  .choice-btn:active { border-color: var(--green); background: #F1F8E9; }
+
+  /* ========== Feedback Toast ========== */
+  .feedback-toast {
+    position: absolute;
+    bottom: 100px; left: 20px; right: 20px;
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 16px 20px;
+    box-shadow: var(--shadow-lg);
+    z-index: 300;
+    display: none;
+    animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    border-left: 4px solid var(--green);
+  }
+  .feedback-toast.show { display: block; }
+  @keyframes fadeInUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .feedback-toast .insight-text { font-size: 14px; color: var(--gray700); line-height: 1.5; }
+  .feedback-toast .insight-score-add { font-size: 13px; color: var(--green-dark); font-weight: 600; margin-top: 6px; }
+
+  /* ========== AskMe Bubble ========== */
+  .askme-bubble {
+    position: absolute;
+    bottom: 100px; right: 16px;
+    background: var(--blue);
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    box-shadow: var(--shadow-lg);
+    cursor: grab;
+    z-index: 50;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .askme-bubble:active { cursor: grabbing; }
+  .askme-bubble.dragging { opacity: 0.85; transform: scale(1.08); }
+  .askme-popup {
+    position: absolute;
+    bottom: 160px; right: 16px; left: 60px;
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    box-shadow: var(--shadow-lg);
+    z-index: 50;
+    display: none;
+    animation: fadeInUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .askme-popup.show { display: block; }
+  .askme-popup .askme-text { font-size: 13px; color: var(--gray700); line-height: 1.6; }
+  .askme-popup .askme-tag {
+    display: inline-block; font-size: 11px;
+    background: #E3F2FD; color: var(--blue);
+    padding: 2px 8px; border-radius: 8px;
+    margin-top: 8px; font-weight: 500;
+  }
+
+  /* ========== AskMe Chat Panel ========== */
+  .chat-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 200;
+    display: none;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+  .chat-overlay.show { display: flex; flex-direction: column; }
+  .chat-panel {
+    position: absolute;
+    top: 54px; left: 0; right: 0; bottom: 0;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .chat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    background: white;
+    border-bottom: 1px solid var(--gray50);
+    flex-shrink: 0;
+  }
+  .chat-header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .chat-header-avatar {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--blue), var(--cyan));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .chat-header-info h3 {
+    font-size: 15px; font-weight: 600; color: var(--gray900);
+  }
+  .chat-header-info span {
+    font-size: 11px; color: var(--gray300);
+  }
+  .chat-close-btn {
+    background: none; border: none;
+    font-size: 22px; color: var(--gray500);
+    cursor: pointer; padding: 4px;
+  }
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .chat-msg {
+    max-width: 82%;
+    padding: 10px 14px;
+    border-radius: 16px;
+    font-size: 13px;
+    line-height: 1.6;
+    animation: fadeInUp 0.3s ease-out;
+  }
+  .chat-msg.ai {
+    align-self: flex-start;
+    background: white;
+    color: var(--gray700);
+    border-bottom-left-radius: 4px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+  .chat-msg.user {
+    align-self: flex-end;
+    background: var(--blue);
+    color: white;
+    border-bottom-right-radius: 4px;
+  }
+  .chat-msg .msg-tag {
+    display: inline-block;
+    font-size: 10px;
+    background: rgba(118,182,225,0.12);
+    color: var(--blue);
+    padding: 2px 6px;
+    border-radius: 6px;
+    margin-top: 6px;
+  }
+  .chat-suggestions {
+    padding: 0 16px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .chat-suggest-btn {
+    background: white;
+    border: 1.5px solid var(--gray50);
+    border-radius: 20px;
+    padding: 10px 16px;
+    font-size: 13px;
+    color: var(--gray700);
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    transition: all 0.15s;
+    line-height: 1.4;
+  }
+  .chat-suggest-btn:active {
+    border-color: var(--blue);
+    background: #EDF6FC;
+  }
+  .chat-typing {
+    align-self: flex-start;
+    padding: 10px 18px;
+    background: white;
+    border-radius: 16px;
+    border-bottom-left-radius: 4px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    font-size: 18px;
+    letter-spacing: 3px;
+    animation: fadeInUp 0.3s ease-out;
+  }
+  @keyframes typingDots {
+    0%, 20% { opacity: 0.3; }
+    50% { opacity: 1; }
+    80%, 100% { opacity: 0.3; }
+  }
+  .chat-typing span:nth-child(1) { animation: typingDots 1.2s infinite 0s; }
+  .chat-typing span:nth-child(2) { animation: typingDots 1.2s infinite 0.2s; }
+  .chat-typing span:nth-child(3) { animation: typingDots 1.2s infinite 0.4s; }
+
+  /* ========== Demo Controls ========== */
+  .demo-controls {
+    position: fixed;
+    bottom: 20px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; gap: 8px; z-index: 999;
+    flex-wrap: wrap; justify-content: center;
+    max-width: 420px;
+  }
+  .demo-btn {
+    background: var(--gray900); color: white;
+    border: none; border-radius: 20px;
+    padding: 8px 16px; font-size: 12px;
+    cursor: pointer; font-family: inherit;
+    white-space: nowrap;
+    transition: background 0.2s;
+  }
+  .demo-btn:hover { background: var(--gray700); }
+
+  /* Page flip animation */
+  @keyframes pageFlipOut {
+    from { transform: rotateY(0); opacity: 1; }
+    to { transform: rotateY(-30deg); opacity: 0; }
+  }
+  @keyframes pageFlipIn {
+    from { transform: rotateY(30deg); opacity: 0; }
+    to { transform: rotateY(0); opacity: 1; }
+  }
+  .page.flip-out {
+    animation: pageFlipOut 0.3s ease-in forwards;
+    transform-origin: left center;
+  }
+  .page.flip-in {
+    animation: pageFlipIn 0.3s ease-out forwards;
+    transform-origin: left center;
+  }
+
+  /* ========== Town (Community Tab) ========== */
+  .town-header {
+    margin-top: 4px;
+    margin-bottom: 12px;
+  }
+  .town-header h1 {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--gray900);
+  }
+  .town-header p {
+    font-size: 14px;
+    color: var(--gray500);
+    margin-top: 2px;
+  }
+  .town-canvas-wrapper {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #87CEEB;
+    aspect-ratio: 4361 / 2977;
+  }
+  .town-canvas-wrapper #townLottie {
+    width: 100%;
+    height: 100%;
+  }
+  .building-hotspot {
+    position: absolute;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 4px;
+  }
+  .building-hotspot:active {
+    background: rgba(255,255,255,0.15);
+    border-radius: 8px;
+  }
+  .building-label-inner {
+    background: rgba(255,255,255,0.92);
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--gray700);
+    white-space: nowrap;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+    pointer-events: none;
+  }
+  .town-hint {
+    text-align: center;
+    font-size: 12px;
+    color: var(--gray300);
+    margin-top: 10px;
+  }
+  .town-inline-detail {
+    margin-top: 12px;
+    animation: fadeIn 0.25s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Town Modal Content */
+  .town-building-header {
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .town-building-header .building-icon {
+    font-size: 36px;
+    margin-bottom: 6px;
+  }
+  .town-building-header h2 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--gray900);
+  }
+  .town-placeholder-item {
+    background: white;
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    font-size: 13px;
+    color: var(--gray700);
+    line-height: 1.6;
+  }
+  .town-placeholder-item .item-title {
+    font-weight: 600;
+    color: var(--gray900);
+    margin-bottom: 4px;
+  }
+  .town-placeholder-item .item-meta {
+    font-size: 11px;
+    color: var(--gray300);
+    margin-top: 4px;
+  }
+  .town-vote-bar {
+    display: flex;
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 8px 0;
+  }
+  .town-vote-bar .vote-yes {
+    background: var(--green);
+  }
+  .town-vote-bar .vote-no {
+    background: var(--red);
+  }
+  .town-rank-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--gray50);
+  }
+  .town-rank-row:last-child { border-bottom: none; }
+  .town-rank-row .rank-num {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--gray300);
+    width: 24px;
+    text-align: center;
+  }
+  .town-rank-row .rank-name {
+    flex: 1;
+    font-size: 14px;
+    color: var(--gray700);
+  }
+  .town-rank-row .rank-score {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--green-dark);
+  }
+  .town-rank-row.is-me {
+    background: rgba(156,204,100,0.08);
+    border-radius: var(--radius);
+    padding: 8px;
+  }
+  .town-rank-row.is-me .rank-name { font-weight: 600; color: var(--gray900); }
+  .town-action-btn {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    padding: 12px;
+    background: linear-gradient(135deg, var(--green), var(--green-dark));
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: center;
+  }
+
+  @media (max-width: 420px) {
+    .phone-frame { width: 100%; min-height: 100vh; border-radius: 0; }
+    body { padding: 0; }
+    .tab-bar { border-radius: 0; }
+    .demo-controls { bottom: 8px; }
+    .quiz-landscape-overlay { border-radius: 0; }
+    .quiz-landscape-inner { width: 100vh; height: 100vw; }
+  }
+
+  /* ========== Gallery (展览馆) ========== */
+  .gallery-header { padding: 20px 16px 8px; }
+  .gallery-header h1 { font-size: 22px; margin: 0; }
+  .gallery-header p { font-size: 13px; color: var(--gray300); margin: 4px 0 0; }
+
+  .gallery-create-btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin: 16px 16px 20px; padding: 18px;
+    background: linear-gradient(135deg, #FFECB3, #FFE082);
+    border: 2px dashed #F9A825; border-radius: 16px;
+    font-size: 17px; font-weight: 700; color: #E65100;
+    cursor: pointer; font-family: inherit; transition: transform 0.15s;
+  }
+  .gallery-create-btn:active { transform: scale(0.97); }
+
+  .gallery-empty {
+    text-align: center; padding: 40px 20px;
+    color: var(--gray300); font-size: 15px; line-height: 1.8;
+  }
+  .gallery-empty .empty-icon { font-size: 48px; margin-bottom: 12px; }
+
+  .gallery-grid { display: flex; flex-direction: column; gap: 12px; padding: 0 16px 20px; }
+
+  .gallery-card {
+    background: white; border-radius: 14px; padding: 16px;
+    box-shadow: var(--shadow); cursor: pointer; transition: transform 0.15s;
+    border: 1px solid var(--gray50);
+  }
+  .gallery-card:active { transform: scale(0.98); }
+  .gallery-card-emoji-row { font-size: 24px; letter-spacing: 4px; margin-bottom: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gallery-card-info { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--gray500); }
+  .gallery-card-count { font-weight: 600; color: var(--gray700); font-size: 13px; }
+
+  .gallery-viewer-overlay {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.6); z-index: 9999;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px;
+  }
+  .gallery-viewer-box {
+    background: #D2B48C; border: 3px solid #5B9BD5; border-radius: 12px;
+    width: 320px; aspect-ratio: 57/72; max-height: 400px; position: relative; overflow: hidden;
+  }
+  .gallery-viewer-box .sandbox-item { position: absolute; font-size: 28px; transform: translate(-50%, -50%); user-select: none; }
+  .gallery-viewer-actions { margin-top: 16px; display: flex; gap: 12px; }
+  .gallery-viewer-actions button { padding: 12px 24px; border: none; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  .gallery-viewer-close { background: rgba(255,255,255,0.9); color: var(--gray700); }
+  .gallery-viewer-new { background: linear-gradient(135deg, #FFECB3, #FFE082); color: #E65100; }
+
+  .sandplay-success-toast {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    background: white; border-radius: 20px; padding: 32px 28px; text-align: center;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.2); z-index: 9999; animation: toastPop 0.3s ease;
+  }
+  .sandplay-success-toast .toast-emoji { font-size: 48px; margin-bottom: 12px; }
+  .sandplay-success-toast .toast-text { font-size: 16px; font-weight: 600; color: var(--gray700); line-height: 1.6; }
+  @keyframes toastPop {
+    0% { transform: translate(-50%, -50%) scale(0.7); opacity: 0; }
+    100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  }
+  .sandplay-success-backdrop {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.4); z-index: 9998;
+  }
+
+  /* ========== Sandplay (箱庭) ========== */
+  .sandplay-header { padding: 20px 16px 8px; }
+  .sandplay-header h1 { font-size: 22px; margin: 0; }
+  .sandplay-header p { font-size: 13px; color: var(--gray300); margin: 4px 0 0; }
+
+  .sandbox-wrapper {
+    margin: 12px auto;
+    width: calc(100% - 32px);
+    border: 3px solid #5B9BD5;
+    border-radius: 12px;
+    background: #D2B48C;
+    aspect-ratio: 57 / 72;
+    max-height: 340px;
+    position: relative;
+    overflow: hidden;
+    touch-action: none;
+  }
+  .sandbox-wrapper::before {
+    content: '点击下方物件添加到沙盘';
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    color: rgba(255,255,255,0.5); font-size: 13px;
+    pointer-events: none;
+  }
+  .sandbox-wrapper.sandbox-has-items::before { display: none; }
+
+  .sandbox-item {
+    position: absolute;
+    font-size: 28px;
+    transform: translate(-50%, -50%);
+    cursor: grab;
+    user-select: none;
+    transition: transform 0.1s;
+    z-index: 1;
+  }
+  .sandbox-item.sandbox-dragging {
+    transform: translate(-50%, -50%) scale(1.2);
+    cursor: grabbing;
+    z-index: 10;
+  }
+  .sandbox-item.sandbox-selected {
+    filter: drop-shadow(0 0 4px rgba(0,0,0,0.4));
+  }
+  .sandbox-item .sandbox-delete-btn {
+    display: none;
+    position: absolute;
+    top: -10px; right: -10px;
+    width: 18px; height: 18px;
+    background: #E74C3C;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    font-size: 11px;
+    line-height: 18px;
+    text-align: center;
+    cursor: pointer;
+    z-index: 20;
+  }
+  .sandbox-item.sandbox-selected .sandbox-delete-btn { display: block; }
+
+  .sandplay-actions {
+    display: flex; gap: 10px;
+    padding: 0 16px; margin-bottom: 12px;
+  }
+  .sandplay-actions button {
+    flex: 1; padding: 10px;
+    border-radius: var(--radius);
+    font-size: 14px; font-weight: 600;
+    cursor: pointer; font-family: inherit;
+    border: none;
+  }
+  .sandplay-btn-clear {
+    background: var(--gray100);
+    color: var(--gray400);
+  }
+  .sandplay-btn-done {
+    background: var(--green);
+    color: white;
+  }
+
+  .palette-tabs {
+    display: flex;
+    overflow-x: auto;
+    gap: 0;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--gray100);
+    margin-bottom: 8px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .palette-tabs::-webkit-scrollbar { display: none; }
+  .palette-tab {
+    flex-shrink: 0;
+    padding: 8px 14px;
+    font-size: 13px;
+    color: var(--gray300);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    font-family: inherit;
+    background: none;
+    border-top: none; border-left: none; border-right: none;
+  }
+  .palette-tab.palette-active {
+    color: var(--green);
+    border-bottom-color: var(--green);
+    font-weight: 600;
+  }
+
+  .palette-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    padding: 8px 16px 16px;
+  }
+  .palette-item {
+    background: white;
+    border-radius: 10px;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    cursor: pointer;
+    border: 1px solid var(--gray100);
+    transition: transform 0.15s;
+  }
+  .palette-item:active { transform: scale(0.9); }
+
+  .report-container {
+    display: none;
+    padding: 16px;
+  }
+  .report-container.report-visible { display: block; }
+  .report-card {
+    background: white;
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 12px;
+    border: 1px solid var(--gray100);
+  }
+  .report-card h3 {
+    font-size: 15px;
+    margin: 0 0 10px;
+  }
+  .report-card p, .report-card li {
+    font-size: 13px;
+    color: var(--gray400);
+    line-height: 1.6;
+    margin: 0;
+  }
+  .report-card ul {
+    padding-left: 18px;
+    margin: 6px 0 0;
+  }
+  .report-disclaimer {
+    font-size: 11px;
+    color: var(--gray300);
+    text-align: center;
+    padding: 8px 16px 16px;
+    line-height: 1.5;
+  }
+  /* Report AskMe Bubble */
+  .report-askme {
+    position: sticky;
+    bottom: 16px;
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.4s, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+  }
+  .report-askme.show {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .report-askme-avatar {
+    width: 40px; height: 40px;
+    background: var(--blue);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    box-shadow: var(--shadow-md);
+    flex-shrink: 0;
+  }
+  .report-askme-msg {
+    background: white;
+    border-radius: 14px 14px 14px 4px;
+    padding: 12px 16px;
+    box-shadow: var(--shadow-md);
+    font-size: 13px;
+    color: var(--gray700);
+    line-height: 1.6;
+    cursor: pointer;
+    flex: 1;
+    border: 1px solid var(--gray100);
+  }
+  .report-askme-msg:active { background: var(--gray50); }
+  .report-askme-tag {
+    display: inline-block; font-size: 11px;
+    background: #E3F2FD; color: var(--blue);
+    padding: 2px 8px; border-radius: 8px;
+    margin-top: 8px; font-weight: 500;
+  }
+
+  .sandplay-reset-btn {
+    display: block;
+    width: calc(100% - 32px);
+    margin: 0 16px 20px;
+    padding: 12px;
+    background: var(--green);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  /* ========== Child Hub ========== */
+  .child-profile-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .child-profile-avatar {
+    width: 52px; height: 52px;
+    background: linear-gradient(135deg, #E8F5E9, #C8E6C9);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+  }
+  .child-profile-info h3 { font-size: 16px; color: var(--gray900); margin-bottom: 2px; }
+  .child-profile-info p { font-size: 13px; color: var(--gray500); }
+  .hub-modules { display: flex; flex-direction: column; gap: 12px; }
+  .hub-card {
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.15s;
+  }
+  .hub-card:active { transform: scale(0.97); }
+  .hub-card-icon { font-size: 32px; margin-bottom: 8px; }
+  .hub-card-title { font-size: 17px; font-weight: 700; color: var(--gray900); margin-bottom: 4px; }
+  .hub-card-desc { font-size: 13px; color: var(--gray700); line-height: 1.4; }
+  .hub-card-badge {
+    position: absolute; top: 12px; right: 12px;
+    background: var(--red); color: white;
+    font-size: 11px; font-weight: 700;
+    padding: 2px 8px; border-radius: 10px;
+  }
+  .hub-card-locked {
+    opacity: 0.5; pointer-events: none;
+  }
+  .hub-card-locked .hub-card-badge {
+    background: var(--gray300);
+  }
+
+  /* ========== Quiz ========== */
+  .quiz-start-hero {
+    width: 100%; height: 160px;
+    background: var(--gray900);
+    border-radius: var(--radius-lg);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .quiz-start-hero canvas { image-rendering: pixelated; }
+  .quiz-start-title { font-size: 22px; font-weight: 700; text-align: center; margin-bottom: 8px; color: var(--gray900); }
+  .quiz-start-sub { font-size: 14px; color: var(--gray500); text-align: center; margin-bottom: 20px; }
+  .quiz-start-tags { display: flex; gap: 8px; justify-content: center; margin-bottom: 24px; flex-wrap: wrap; }
+  .quiz-start-tag {
+    background: #E0F7FA; color: #00838F;
+    font-size: 12px; font-weight: 600;
+    padding: 4px 12px; border-radius: 12px;
+  }
+  .quiz-start-btn {
+    display: block; width: 100%; padding: 14px;
+    background: linear-gradient(135deg, var(--cyan), var(--blue));
+    color: white; border: none; border-radius: var(--radius);
+    font-size: 16px; font-weight: 700; cursor: pointer;
+    font-family: inherit; letter-spacing: 1px;
+  }
+  .quiz-start-btn:active { opacity: 0.9; }
+  .quiz-top-bar {
+    display: flex; align-items: center; gap: 12px;
+    padding: 0 0 16px;
+  }
+  .quiz-top-bar .sub-page-back { margin: 0; padding: 0; flex-shrink: 0; }
+  .quiz-top-bar-info { flex: 1; }
+  .quiz-top-bar-label { font-size: 13px; color: var(--gray500); margin-bottom: 4px; }
+  .quiz-progress-bar {
+    width: 100%; height: 8px;
+    background: var(--gray50); border-radius: 4px; overflow: hidden;
+  }
+  .quiz-progress-fill {
+    height: 100%; border-radius: 4px;
+    background: linear-gradient(90deg, var(--cyan), var(--green));
+    transition: width 0.4s ease;
+  }
+  .quiz-story-wrapper {
+    position: relative;
+    width: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 16px;
+    cursor: pointer;
+  }
+  .quiz-story-wrapper canvas {
+    display: block;
+    width: 100%;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+  .quiz-story-dialogue {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(20,20,40,0.88);
+    border-top: 2px solid rgba(255,255,255,0.25);
+    padding: 8px 12px 10px;
+    min-height: 52px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .quiz-story-speaker {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--yellow);
+    font-family: monospace;
+    margin-bottom: 4px;
+    letter-spacing: 0.5px;
+  }
+  .quiz-story-text {
+    font-size: 13px;
+    color: rgba(255,255,255,0.95);
+    line-height: 1.6;
+    font-family: monospace;
+  }
+  .quiz-story-hint {
+    position: absolute;
+    bottom: 6px; right: 10px;
+    font-size: 10px;
+    color: rgba(255,255,255,0.4);
+    animation: dialogueBlink 1s infinite;
+  }
+  .quiz-prop-label {
+    position: absolute;
+    transform: translateX(-50%);
+    background: rgba(20,20,40,0.75);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+    pointer-events: none;
+    white-space: nowrap;
+    font-family: -apple-system, 'PingFang SC', sans-serif;
+    letter-spacing: 1px;
+  }
+  .quiz-options-hidden { display: none; }
+  .quiz-question-card {
+    background: white; border-radius: var(--radius-lg);
+    padding: 20px; box-shadow: var(--shadow);
+  }
+  .quiz-type-tag {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    padding: 2px 10px; border-radius: 10px;
+    background: #FFF3E0; color: #E65100;
+    margin-bottom: 10px;
+  }
+  .quiz-question-text { font-size: 16px; font-weight: 600; color: var(--gray900); margin-bottom: 12px; line-height: 1.5; }
+  .quiz-emoji-visual {
+    display: flex; align-items: center; justify-content: center;
+    gap: 8px; font-size: 32px; margin-bottom: 16px;
+    min-height: 48px; flex-wrap: wrap;
+  }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-option {
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px 16px; border: 2px solid var(--gray50);
+    border-radius: var(--radius); background: white;
+    font-size: 15px; color: var(--gray900);
+    cursor: pointer; transition: all 0.2s;
+    font-family: inherit;
+  }
+  .quiz-option:active { transform: scale(0.98); }
+  .quiz-option.selected { border-color: var(--cyan); background: #E0F7FA; }
+  .quiz-option.correct { border-color: var(--green); background: #E8F5E9; animation: quiz-correct-bounce 0.4s; }
+  .quiz-option.wrong { border-color: var(--red); background: #FFEBEE; animation: quiz-wrong-shake 0.4s; }
+  .quiz-option-emoji { font-size: 22px; }
+  .quiz-option[disabled] { pointer-events: none; }
+
+  @keyframes quiz-correct-bounce {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  @keyframes quiz-wrong-shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  /* === Quiz Landscape Overlay (inside phone-frame) === */
+  .quiz-landscape-overlay {
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 9999; background: #000;
+    border-radius: 40px;
+    animation: quizFadeIn 0.3s ease;
+  }
+  @keyframes quizFadeIn { from{opacity:0} to{opacity:1} }
+
+  .quiz-landscape-inner {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 812px; height: 375px;
+    transform: translate(-50%, -50%) rotate(90deg);
+    display: flex; flex-direction: column;
+  }
+
+  /* 横屏内的 quiz 样式覆盖 */
+  .quiz-landscape-inner #quizQuestionScreen {
+    display: flex !important;
+    flex-direction: column;
+    flex: 1; min-height: 0;
+    height: 100%; background: #000;
+    position: relative;
+  }
+  .quiz-landscape-inner .quiz-top-bar {
+    position: absolute; top:0; left:0; right:0;
+    z-index: 10; padding: 8px 16px;
+    background: rgba(0,0,0,0.5);
+  }
+  .quiz-landscape-inner .quiz-top-bar-label { color: rgba(255,255,255,0.8); }
+  .quiz-landscape-inner .quiz-progress-bar { background: rgba(255,255,255,0.2); }
+  .quiz-landscape-inner .sub-page-back { color: #fff; }
+
+  .quiz-landscape-inner .quiz-question-card {
+    flex: 1; padding: 0; background: transparent;
+    box-shadow: none; border-radius: 0;
+    display: flex; flex-direction: column;
+    min-height: 0;
+  }
+  .quiz-landscape-inner .quiz-story-wrapper {
+    flex: 1; min-height: 0;
+    width: 100%;
+    border-radius: 0; margin: 0;
+    z-index: 1;
+  }
+  .quiz-landscape-inner .quiz-story-wrapper canvas {
+    width: 100%; height: 100%;
+    object-fit: contain;
+  }
+
+  /* Quiz Result */
+  .quiz-result-header { text-align: center; margin-bottom: 20px; }
+  .quiz-result-hero {
+    width: 100%; height: 120px;
+    background: var(--gray900); border-radius: var(--radius-lg);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 16px; overflow: hidden;
+  }
+  .quiz-result-hero canvas { image-rendering: pixelated; }
+  .quiz-score-ring {
+    width: 100px; height: 100px;
+    border-radius: 50%; margin: 0 auto 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; font-weight: 800; color: var(--green);
+    border: 6px solid var(--gray50);
+    position: relative;
+  }
+  .quiz-score-ring::after {
+    content: ''; position: absolute; inset: -6px;
+    border-radius: 50%;
+    border: 6px solid transparent;
+    border-top-color: var(--green);
+    border-right-color: var(--green);
+  }
+  .quiz-result-praise { font-size: 18px; font-weight: 700; color: var(--gray900); margin-bottom: 4px; }
+  .quiz-result-sub { font-size: 13px; color: var(--gray500); }
+  .quiz-review { margin-bottom: 20px; }
+  .quiz-review-title { font-size: 15px; font-weight: 600; margin-bottom: 10px; color: var(--gray900); }
+  .quiz-review-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid var(--gray50);
+    font-size: 14px; color: var(--gray700);
+  }
+  .quiz-review-icon { font-size: 18px; }
+  .quiz-result-actions { display: flex; gap: 10px; }
+  .quiz-result-actions button {
+    flex: 1; padding: 12px; border: none; border-radius: var(--radius);
+    font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit;
+  }
+  .quiz-btn-retry { background: linear-gradient(135deg, var(--cyan), var(--blue)); color: white; }
+  .quiz-btn-back { background: var(--gray50); color: var(--gray700); }
+
+  /* ========== RPG Dialogue Box (inside pixel scene) ========== */
+  .dialogue-overlay {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    z-index: 5;
+    pointer-events: auto;
+  }
+  .dialogue-box {
+    background: rgba(20,20,40,0.88);
+    border-top: 2px solid rgba(255,255,255,0.25);
+    padding: 10px 14px 12px;
+    cursor: pointer;
+    min-height: 52px;
+    position: relative;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .dialogue-speaker {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--yellow);
+    font-family: monospace;
+    margin-bottom: 4px;
+    letter-spacing: 0.5px;
+  }
+  .dialogue-text {
+    font-size: 13px;
+    color: rgba(255,255,255,0.95);
+    line-height: 1.6;
+    font-family: monospace;
+  }
+  .dialogue-next-hint {
+    position: absolute;
+    bottom: 6px; right: 10px;
+    font-size: 10px;
+    color: rgba(255,255,255,0.4);
+    animation: dialogueBlink 1s infinite;
+  }
+  @keyframes dialogueBlink {
+    0%,100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+  /* Choice overlay — covers pixel scene area */
+  .choice-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(10,10,30,0.88);
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 10px 12px;
+    gap: 6px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .choice-overlay.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .choice-overlay-title {
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    text-align: center;
+    margin-bottom: 2px;
+    font-family: monospace;
+  }
+  .dialogue-choice-btn {
+    background: rgba(255,255,255,0.1);
+    border: 1.5px solid rgba(255,255,255,0.3);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.92);
+    cursor: pointer;
+    text-align: left;
+    line-height: 1.4;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .dialogue-choice-btn:active {
+    background: rgba(156,204,100,0.25);
+    border-color: var(--green);
+  }
+  #choiceOverlayList {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  /* ========== Storybook Toggle ========== */
+  .storybook-toggle-btn {
+    width: 100%;
+    padding: 14px 16px;
+    margin-top: 14px;
+    background: white;
+    border: 2px solid var(--green);
+    border-radius: var(--radius-lg);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--green-dark);
+    cursor: pointer;
+    font-family: inherit;
+    letter-spacing: 0.5px;
+    transition: all 0.2s;
+  }
+  .storybook-toggle-btn:active {
+    background: #F1F8E9;
+  }
+  .storybook-collapse-btn {
+    display: block;
+    margin: 12px auto 0;
+    padding: 8px 20px;
+    background: none;
+    border: 1px solid var(--gray100);
+    border-radius: var(--radius);
+    font-size: 13px;
+    color: var(--gray500);
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .storybook-collapse-btn:active {
+    background: var(--gray50);
+  }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+<script src="map-data.js"></script>
+</head>
+<body>
+
+<div class="phone-frame" id="phoneFrame">
+  <div class="status-bar">
+    <span>9:41</span>
+    <div class="status-bar-icons">
+      <svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 10h2v4H1zM5 7h2v7H5zM9 4h2v10H9zM13 1h2v13h-2z"/></svg>
+      <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 3C5.5 3 3.3 4 1.7 5.7l1.4 1.4C4.5 5.7 6.2 5 8 5s3.5.7 4.9 2.1l1.4-1.4C12.7 4 10.5 3 8 3zm0 4c-1.6 0-3 .6-4.1 1.7l1.4 1.4C6.2 9.4 7.1 9 8 9s1.8.4 2.7 1.1l1.4-1.4C11 7.6 9.6 7 8 7zm0 4c-.7 0-1.4.3-1.8.8L8 14l1.8-2.2C9.4 11.3 8.7 11 8 11z"/></svg>
+      <svg viewBox="0 0 24 12" fill="currentColor"><rect x="0" y="1" width="20" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="21" y="4" width="2" height="4" rx="0.5"/><rect x="2" y="3" width="14" height="6" rx="1" fill="var(--green)"/></svg>
+    </div>
+  </div>
+
+  <div class="app-content" id="appContent">
+    <!-- Greeting + Insight Badge -->
+    <div class="greeting-row">
+      <div class="greeting">
+        <h1>你好，小明妈妈</h1>
+        <p id="greetingSub">3月13日 · 小明现在 5 岁了</p>
+      </div>
+      <div class="insight-badge">
+        <div class="insight-top">
+          <div class="insight-label-mini">洞察力</div>
+          <div class="insight-num" id="insightNum">285</div>
+        </div>
+        <div class="insight-sub">🌟 Lv.3 成长伙伴 · 🔥 5天</div>
+      </div>
+    </div>
+
+    <!-- Child Status Card (Pixel Art) -->
+    <div class="section-title">孩子状态</div>
+    <div class="status-card" id="statusCard">
+      <div class="pixel-scene-wrapper">
+        <canvas id="pixelCanvas" width="168" height="96"></canvas>
+        <div class="status-overlay">
+          <div class="child-name-pixel">小明</div>
+          <div class="child-activity" id="childActivity">正乖乖坐在书桌前看绘本，不时发出咯咯的笑声。</div>
+        </div>
+        <!-- RPG 对话框 -->
+        <div class="dialogue-overlay" id="dialogueOverlay">
+          <div class="dialogue-box" id="dialogueBox" onclick="advanceDialogue()">
+            <div class="dialogue-speaker" id="dialogueSpeaker">小明</div>
+            <div class="dialogue-text" id="dialogueText"></div>
+            <div class="dialogue-next-hint" id="dialogueHint">▼ 点击继续</div>
+          </div>
+        </div>
+        <!-- 选项遮罩（覆盖像素画面） -->
+        <div class="choice-overlay" id="choiceOverlay">
+          <div class="choice-overlay-title">你会怎么回应？</div>
+          <div id="choiceOverlayList"></div>
+        </div>
+      </div>
+      <div class="status-bottom">
+        <span class="dim-tag good">安全感 良好</span>
+        <span class="dim-tag good">自信心 稳定</span>
+        <span class="dim-tag neutral">社交意愿 一般</span>
+      </div>
+    </div>
+
+    <!-- Calendar Strip -->
+    <div class="section-title">成长日历 <span style="font-weight:400;color:var(--gray300);font-size:11px">· 第 4 / 14 天</span></div>
+    <div class="calendar-strip" id="calendarStrip"></div>
+
+    <!-- Storybook Toggle Button -->
+    <button class="storybook-toggle-btn" id="storybookToggle" onclick="toggleStorybook()">
+      📖 查看小明的绘本
+    </button>
+
+    <!-- Growth Storybook (tasks integrated) - 默认隐藏 -->
+    <div class="book-wrapper" id="bookWrapper" style="display:none; margin-top:14px">
+      <div class="book">
+        <div class="book-sticker">小明的日记本</div>
+        <div class="book-header">
+          <div class="book-title">第一册 · 从幼儿园开始</div>
+          <div class="book-progress" id="bookProgress">8 / 14 页</div>
+        </div>
+
+        <div class="page-container">
+          <div class="page" id="currentPage">
+            <!-- Dynamically rendered -->
+          </div>
+        </div>
+
+        <div class="page-nav">
+          <button class="page-nav-btn" id="prevBtn" onclick="flipPage(-1)">◀</button>
+          <div class="page-dots" id="pageDots"></div>
+          <button class="page-nav-btn" id="nextBtn" onclick="flipPage(1)">▶</button>
+        </div>
+
+        <button class="storybook-collapse-btn" onclick="toggleStorybook()">收起绘本</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Town (Community Tab) -->
+  <div class="app-content" id="townContent" style="display:none">
+    <div class="town-header">
+      <button class="sub-page-back" onclick="navigateTo('home')">← 返回首页</button>
+      <h1>小镇</h1>
+      <p>家长们的社交广场</p>
+    </div>
+    <div class="town-canvas-wrapper" id="townMapWrapper">
+      <div id="townLottie"></div>
+      <!-- 浮动在地图上方的可点击建筑热区 -->
+      <div class="building-hotspot" data-building="leaderboard" style="left:5%;top:20%;width:22%;height:30%">
+        <span class="building-label-inner">🏆 排行榜</span>
+      </div>
+      <div class="building-hotspot" data-building="plaza" style="left:35%;top:20%;width:30%;height:30%">
+        <span class="building-label-inner">📋 广场</span>
+      </div>
+      <div class="building-hotspot" data-building="cafe" style="left:70%;top:20%;width:25%;height:30%">
+        <span class="building-label-inner">☕ 咖啡馆</span>
+      </div>
+      <div class="building-hotspot" data-building="neighbor" style="left:10%;top:58%;width:80%;height:25%">
+        <span class="building-label-inner">🏘️ 邻居街区</span>
+      </div>
+    </div>
+    <div class="town-hint" id="townHint">点击建筑物进入</div>
+    <div class="town-inline-detail" id="townInlineDetail" style="display:none">
+      <div id="townInlineContent"></div>
+    </div>
+  </div>
+
+  <!-- Gallery (展览馆) -->
+  <div class="app-content" id="galleryContent" style="display:none">
+    <div class="gallery-header">
+      <button class="sub-page-back" onclick="navigateTo('childHub')">← 返回宝贝空间</button>
+      <h1>我的小小展览馆 🎨</h1>
+      <p>每一幅作品都是你的小小杰作哦～</p>
+    </div>
+    <button class="gallery-create-btn" onclick="navigateTo('sandplay')">✨ 创建新沙盘 ✨</button>
+    <div id="galleryList"></div>
+  </div>
+
+  <!-- Sandplay (箱庭) Tab -->
+  <div class="app-content" id="sandplayContent" style="display:none">
+    <div class="sandplay-header">
+      <button class="sub-page-back" onclick="navigateTo('gallery')">← 返回展览馆</button>
+      <h1>创作小天地</h1>
+      <p>在沙盘上自由摆放，创造属于你的小世界吧～</p>
+    </div>
+
+    <div class="sandbox-wrapper" id="sandboxArea"></div>
+
+    <div class="sandplay-actions" id="sandplayActions">
+      <button class="sandplay-btn-clear" onclick="sandplayClear()">清空</button>
+      <button class="sandplay-btn-done" onclick="sandplayDone()">收藏到展览馆 🏛️</button>
+    </div>
+
+    <div class="palette-tabs" id="paletteTabs"></div>
+    <div class="palette-grid" id="paletteGrid"></div>
+
+    <div class="report-container" id="reportContainer">
+      <div id="reportCards"></div>
+      <div class="report-disclaimer" id="reportDisclaimer"></div>
+      <div class="report-askme" id="reportAskme" onclick="openReportChat()">
+        <div class="report-askme-avatar">💬</div>
+        <div class="report-askme-msg">
+          <div id="reportAskmeText"></div>
+          <div class="report-askme-tag">点击深入了解</div>
+        </div>
+      </div>
+      <button class="sandplay-reset-btn" onclick="sandplayReset()">再玩一次</button>
+    </div>
+  </div>
+
+  <!-- Child Hub -->
+  <div class="app-content" id="childHubContent" style="display:none">
+    <button class="sub-page-back" onclick="navigateTo('home')">← 返回首页</button>
+    <h1 style="font-size:22px;margin:8px 0 16px">宝贝空间</h1>
+    <div class="child-profile-card">
+      <div class="child-profile-avatar">👦</div>
+      <div class="child-profile-info">
+        <h3>小明</h3>
+        <p>5岁 · 幼儿园大班</p>
+      </div>
+    </div>
+    <div class="hub-modules">
+      <div class="hub-card" style="background:linear-gradient(135deg,#E0F7FA,#B2EBF2)" onclick="navigateTo('quiz')">
+        <span class="hub-card-badge">NEW</span>
+        <div class="hub-card-icon">🧩</div>
+        <div class="hub-card-title">宝贝测评</div>
+        <div class="hub-card-desc">趣味思维小挑战，了解宝贝认知发展</div>
+      </div>
+      <div class="hub-card" style="background:linear-gradient(135deg,#FFF8E1,#FFECB3)" onclick="navigateTo('gallery')">
+        <div class="hub-card-icon">🏖️</div>
+        <div class="hub-card-title">心灵箱庭</div>
+        <div class="hub-card-desc">在沙盘上摆放物件，探索内心世界</div>
+      </div>
+      <div class="hub-card hub-card-locked" style="background:linear-gradient(135deg,#FFFDE7,#FFF9C4)">
+        <span class="hub-card-badge">COMING SOON</span>
+        <div class="hub-card-icon">🧱</div>
+        <div class="hub-card-title">积木全脑训练</div>
+        <div class="hub-card-desc">空间思维与创造力培养</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiz -->
+  <div class="app-content" id="quizContent" style="display:none">
+    <!-- Start Screen -->
+    <div id="quizStartScreen">
+      <button class="sub-page-back" onclick="navigateTo('childHub')">← 返回宝贝空间</button>
+      <div style="font-size:64px;text-align:center;margin:16px 0 8px">🧩</div>
+      <div class="quiz-start-title">宝贝思维小挑战</div>
+      <div class="quiz-start-sub">趣味场景互动题，陪宝贝一起探索</div>
+      <div class="quiz-start-tags">
+        <span class="quiz-start-tag">场景互动</span>
+        <span class="quiz-start-tag">思维探索</span>
+      </div>
+      <button class="quiz-start-btn" onclick="startQuiz()">开始挑战 🚀</button>
+    </div>
+    <!-- Question Screen -->
+    <div id="quizQuestionScreen" style="display:none">
+      <div class="quiz-top-bar">
+        <button class="sub-page-back" onclick="confirmQuitQuiz()">✕</button>
+        <div class="quiz-top-bar-info">
+          <div class="quiz-top-bar-label" id="quizTopLabel">第 1 / 5 题</div>
+          <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quizProgressFill" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div class="quiz-question-card" id="quizQuestionCard"></div>
+    </div>
+    <!-- Result Screen -->
+    <div id="quizResultScreen" style="display:none">
+      <div class="quiz-result-header">
+        <div class="quiz-result-hero" style="font-size:48px;background:linear-gradient(135deg,#1a1a2e,#2d2d5e);">🎉🌟🎊</div>
+        <div class="quiz-score-ring" id="quizScoreRing"></div>
+        <div class="quiz-result-praise" id="quizPraise"></div>
+        <div class="quiz-result-sub" id="quizResultSub"></div>
+      </div>
+      <div class="quiz-review">
+        <div class="quiz-review-title">逐题回顾</div>
+        <div id="quizReviewList"></div>
+      </div>
+      <div class="quiz-result-actions">
+        <button class="quiz-btn-retry" onclick="startQuiz()">再来一次</button>
+        <button class="quiz-btn-back" onclick="navigateTo('childHub')">返回宝贝空间</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AskMe -->
+  <div class="askme-bubble" id="askmeBubble" onclick="toggleAskMe()">💬</div>
+  <div class="askme-popup" id="askmePopup" onclick="openChat()">
+    <div class="askme-text">你刚才选择了先让小明休息 10 分钟再写作业。想聊聊为什么这个方法对 5 岁的孩子特别有效吗？</div>
+    <div class="askme-tag">点击开始对话</div>
+  </div>
+
+  <!-- AskMe Chat Panel -->
+  <div class="chat-overlay" id="chatOverlay">
+    <div class="chat-panel">
+      <div class="chat-header">
+        <div class="chat-header-left">
+          <div class="chat-header-avatar">🤖</div>
+          <div class="chat-header-info">
+            <h3>AskMe</h3>
+            <span>基于小明的成长数据分析</span>
+          </div>
+        </div>
+        <button class="chat-close-btn" onclick="closeChat()">✕</button>
+      </div>
+      <div class="chat-messages" id="chatMessages"></div>
+      <div class="chat-suggestions" id="chatSuggestions"></div>
+    </div>
+  </div>
+
+  <!-- Bottom Nav Buttons -->
+  <div class="tab-bar" id="bottomNav">
+    <button class="nav-big-btn" onclick="navigateTo('town')">进入谷镇</button>
+    <button class="nav-big-btn" onclick="navigateTo('childHub')">儿童空间</button>
+  </div>
+
+  <!-- Push Notification -->
+  <div class="notification-overlay" id="notifOverlay" onclick="dismissNotification()">
+    <div class="push-notification" id="pushNotification" onclick="event.stopPropagation(); handleNotifClick();">
+      <div class="notif-avatar" id="notifAvatar">👦</div>
+      <div class="notif-content">
+        <div class="notif-header">
+          <span class="app-name" id="notifAppName">小明</span>
+          <span class="notif-time">现在</span>
+        </div>
+        <div class="notif-body" id="notifBody">妈妈，今天的数学作业好难啊，我可不可以先玩一会儿？🥺</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Task Detail Modal -->
+  <div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="modal-handle"></div>
+      <div class="modal-scene" id="modalScene">
+        <div class="scene-emoji">📖</div>
+        <h2 id="modalTitle"></h2>
+        <p id="modalDesc"></p>
+      </div>
+      <div class="choice-list" id="choiceList"></div>
+    </div>
+  </div>
+
+  <!-- Town Modal (removed - now inline) -->
+
+  <!-- Feedback Toast -->
+  <div class="feedback-toast" id="feedbackToast">
+    <div class="insight-text" id="feedbackText"></div>
+    <div class="insight-score-add" id="feedbackScore"></div>
+  </div>
+
+  <!-- Quiz Landscape Overlay (inside phone-frame) -->
+  <div id="quizLandscapeOverlay" class="quiz-landscape-overlay" style="display:none">
+    <div class="quiz-landscape-inner" id="quizLandscapeInner"></div>
+  </div>
+</div>
+
+
+<!-- Demo Controls -->
+<div class="demo-controls">
+  <button class="demo-btn" onclick="showNotification(0)">📱 推送：作业</button>
+  <button class="demo-btn" onclick="showNotification(1)">📱 推送：矛盾</button>
+  <button class="demo-btn" onclick="showNotification(2)">📱 推送：表扬</button>
+  <button class="demo-btn" onclick="showChildAlertNotif()">🔔 儿童端提醒</button>
+  <button class="demo-btn" onclick="switchScene('reading', '正乖乖坐在书桌前看绘本，不时发出咯咯的笑声。')">📖 看书</button>
+  <button class="demo-btn" onclick="switchScene('outdoor', '正在公园里开心地踢球，跑得满头大汗。')">⚽ 户外</button>
+  <button class="demo-btn" onclick="showSandplayReportNotif()">🏖️ 完成箱庭通知</button>
+  <button class="demo-btn" onclick="showPunishment()">⚠️ 未完成惩罚</button>
+  <button class="demo-btn" onclick="resetDemo()">🔄 重置</button>
+</div>
+
+<script>
+  // ========== Page Data: One Event Per Page ==========
+  const pages = [
+    // ---- 3月10日 (4个 completed) ----
+    {
+      type: 'completed', date: '3月10日', time: '上午 8:47', age: '3 岁',
+      title: '幼儿园第一天', emoji: '🌱', scene: 'scene-green',
+      story: '小明第一天上幼儿园，躲在妈妈身后不敢进去。你蹲下来跟他说"妈妈放学就来接你"——小明咬了咬嘴唇，松开你的手，鼓起勇气走了进去。回头看了你三次。'
+    },
+    {
+      type: 'completed', date: '3月10日', time: '下午 2:15', age: '3 岁',
+      title: '画全家福', emoji: '🎨', scene: 'scene-blue',
+      story: '小明在幼儿园画了一幅全家福，把爸爸画得特别高，妈妈画得特别漂亮。老师夸他很有想象力，他开心地把画揉进书包，一路小跑拿回家给你看。'
+    },
+    {
+      type: 'completed', date: '3月10日', time: '傍晚 5:40', age: '3 岁',
+      title: '第一次自己吃饭', emoji: '🍚', scene: 'scene-warm',
+      story: '小明第一次尝试自己用筷子吃饭。虽然饭粒掉了满桌子，但他坚持不让妈妈帮忙。最后把碗里的饭吃得干干净净，骄傲地举起空碗说"我吃完啦！"'
+    },
+    {
+      type: 'completed', date: '3月10日', time: '晚上 8:30', age: '3 岁',
+      title: '晚安故事', emoji: '🌙', scene: 'scene-blue',
+      story: '睡前小明缠着妈妈讲故事。你给他讲了《小兔子找太阳》，他听得眼睛亮亮的，问"太阳晚上去哪了？"你说"太阳去照顾地球另一边的小朋友了"，他想了想，满意地闭上眼睛。'
+    },
+    // ---- 3月11日 (4个, 含1个 failed) ----
+    {
+      type: 'failed', date: '3月11日', time: '上午 10:22', age: '4 岁',
+      title: '被推倒', emoji: '😢', scene: 'scene-gray',
+      story: '小明在幼儿园被小朋友推倒了，膝盖磕破了皮。他一直等妈妈来安慰，但妈妈那天没有回应……他独自擦干眼泪，跟老师说"没事"。那天晚上，他抱着小熊很早就睡了。'
+    },
+    {
+      type: 'completed', date: '3月11日', time: '下午 2:00', age: '4 岁',
+      title: '搭积木城堡', emoji: '🏰', scene: 'scene-warm',
+      story: '小明用积木搭了一座"超级城堡"，还在上面插了一面用纸做的小旗子。虽然城堡歪歪扭扭的，但他特别自豪，拉着每个小朋友来参观，认真地介绍"这是国王住的地方"。'
+    },
+    {
+      type: 'completed', date: '3月11日', time: '下午 3:35', age: '4 岁',
+      title: '认识新老师', emoji: '👩‍🏫', scene: 'scene-blue',
+      story: '幼儿园来了一位新老师，小明一开始有点害怕。但新老师笑着蹲下来问他叫什么名字，还夸他的小书包很酷。小明慢慢放松了，下课时主动跑去跟老师说再见。'
+    },
+    {
+      type: 'completed', date: '3月11日', time: '傍晚 6:10', age: '4 岁',
+      title: '帮妈妈做饭', emoji: '🥕', scene: 'scene-warm',
+      story: '小明主动要帮妈妈洗菜。他把小手伸进水盆里，认真地搓每一片菜叶，虽然弄得到处是水，但他特别得意地说"妈妈，我洗得干不干净？"你夸他是小帮手，他高兴得转了个圈。'
+    },
+    // ---- 3月12日 (4个 completed) ----
+    {
+      type: 'completed', date: '3月12日', time: '上午 9:10', age: '5 岁',
+      title: '学会分享', emoji: '🚗', scene: 'scene-warm',
+      story: '小明把最喜欢的小汽车借给了隔壁的小朋友。虽然有点舍不得，但看到对方开心地"嗡嗡嗡"推着小汽车跑，他也笑了。你夸他"真大方"，他挺起了小胸脯。'
+    },
+    {
+      type: 'completed', date: '3月12日', time: '下午 1:30', age: '5 岁',
+      title: '午睡小风波', emoji: '😴', scene: 'scene-blue',
+      story: '午睡时间小明怎么也睡不着，偷偷在被窝里做鬼脸逗旁边的小朋友笑。老师走过来轻声说"闭上眼睛数绵羊"，小明乖乖照做，数到第七只就睡着了，嘴角还挂着笑。'
+    },
+    {
+      type: 'completed', date: '3月12日', time: '下午 4:50', age: '5 岁',
+      title: '跟爸爸踢球', emoji: '⚽', scene: 'scene-green',
+      story: '小明拉着爸爸去公园踢球。虽然他的脚总是踢不准，但爸爸假装被他进了好几个球。小明开心得不得了，大喊"我是足球冠军！"回家路上一直拉着爸爸的手。'
+    },
+    {
+      type: 'completed', date: '3月12日', time: '晚上 7:45', age: '5 岁',
+      title: '自己刷牙', emoji: '🪥', scene: 'scene-green',
+      story: '小明第一次坚持要自己刷牙。他对着镜子，学着妈妈的样子上上下下地刷，虽然牙膏沫弄得满脸都是，但刷完后张开嘴让你检查，骄傲地说"白不白？"'
+    },
+    // ---- 3月13日 (1个 current + 3个 locked) ----
+    {
+      type: 'current', date: '3月13日', time: '上午 10:38', age: '5 岁',
+      title: '不想写作业', emoji: '✏️', scene: 'scene-yellow', taskIdx: 0,
+      eventDesc: '小明放学回家后，把书包往沙发上一扔，嘟着嘴说："妈妈，今天的数学题好难啊，我不想写了……"他眼巴巴地看着你，等你做决定。'
+    },
+    {
+      type: 'locked', date: '3月13日',
+      title: '未知的故事',
+    },
+    {
+      type: 'locked', date: '3月13日',
+      title: '未知的故事',
+    },
+    {
+      type: 'locked', date: '3月13日',
+      title: '未知的故事',
+    },
+  ];
+
+  const taskData = [
+    {
+      emoji: '📖', title: '小明不想写作业',
+      desc: '小明放学回家后，把书包往沙发上一扔，嘟着嘴说："妈妈，今天的数学题好难啊，有好多道题我都不会做。我可不可以先玩一会儿再写？"他眼巴巴地看着你，等你回答。',
+      bubbles: [
+        '妈妈……今天的数学题好难啊😣',
+        '我可不可以先玩一会儿再写？'
+      ],
+      choices: [
+        { text: '💪 "不行，作业必须先写完再玩。来，妈妈陪你一起看看哪里不会。"', feedback: '你选择了陪伴式严格要求——这说明你重视学习习惯的建立，同时没有忽视孩子的情感需求。', score: 10 },
+        { text: '🍎 "好吧，那你先休息 10 分钟，吃点水果，然后我们一起看看难题在哪里。"', feedback: '你选择了先让孩子短暂休息再学习——这说明你理解孩子的注意力规律，懂得用"缓冲"来降低抵触情绪。', score: 12 },
+        { text: '🎮 "那你先去玩吧，等你想写了再写。"', feedback: '你选择了完全顺从孩子的意愿。虽然尊重了孩子的自主性，但 5 岁的孩子可能还缺乏自我管理能力，需要适度引导。', score: 5 },
+      ]
+    },
+    {
+      emoji: '😢', title: '小明被同学推了',
+      desc: '小明放学后红着眼眶跑过来："妈妈，今天小杰推了我一下，我摔倒了，膝盖好疼……他还说是我先碰到他的，可是我没有！"小明委屈地抹着眼泪，等你安慰他。',
+      bubbles: [
+        '妈妈，有个同学推了我一下😢',
+        '我摔倒了，膝盖好疼……',
+        '他还说是我先碰到他的！'
+      ],
+      choices: [
+        { text: '🤗 "来，让妈妈看看膝盖。你一定很委屈吧？跟妈妈说说当时怎么回事。"', feedback: '你选择了先安抚情绪再了解事实——这说明你重视孩子的感受，让他感到被理解后再引导他回顾事件，有助于培养情绪表达能力。', score: 12 },
+        { text: '💪 "下次他再推你，你就推回去！不能让别人欺负你。"', feedback: '你选择了教孩子以暴制暴——虽然出于保护本能，但这可能让孩子误以为"谁力气大谁有理"，不利于学习和平解决冲突。', score: 4 },
+        { text: '👩‍🏫 "别哭了，明天妈妈去找你们老师说说这件事，让老师处理。"', feedback: '你选择了交给老师处理——这是合理的做法，但如果每次都由大人出面，孩子可能缺少自己面对社交冲突的练习机会。', score: 8 },
+      ]
+    },
+    {
+      emoji: '🎨', title: '小明画画被老师夸了',
+      desc: '小明蹦蹦跳跳地回来，兴奋地喊："妈妈妈妈！今天美术课老师夸我了！说我画的太空城堡特别有创意！还在全班面前展示了呢！"小明骄傲地把画举到你面前。',
+      bubbles: [
+        '妈妈妈妈！老师今天夸我了！😆',
+        '说我画的太空城堡特别有创意！'
+      ],
+      choices: [
+        { text: '🌟 "哇，太棒了！妈妈看看你的画——你是怎么想到画太空城堡的？"', feedback: '你选择了鼓励并追问创作过程——这是"成长型思维"的典范回应，让孩子关注努力和思考过程，而非只看结果。', score: 12 },
+        { text: '🔍 "真厉害！跟妈妈讲讲你画里的每个细节吧，妈妈想听你介绍。"', feedback: '你选择了让孩子详细分享——这有助于锻炼孩子的表达能力和自信心，让他感受到你真心对他的作品感兴趣。', score: 11 },
+        { text: '📏 "嗯不错，不过不能骄傲哦，班里画得好的同学也很多的。"', feedback: '你选择了提醒孩子不要骄傲——虽然出发点是好的，但在孩子分享喜悦时泼冷水，可能会让他以后不愿意和你分享好消息。', score: 5 },
+      ]
+    },
+    {
+      emoji: '🤝', title: '小明交到新朋友',
+      desc: '小明今天从幼儿园回来特别兴奋："妈妈！我交到一个新朋友叫小雨！她特别会画恐龙！我想请她周末来我们家玩，可以吗？"小明眼里闪着光。',
+      bubbles: [
+        '妈妈！我交到一个新朋友叫小雨！',
+        '她特别会画恐龙！🦕',
+        '我想请她周末来我们家玩！'
+      ],
+      choices: [
+        { text: '🏠 "当然可以！妈妈帮你们准备些好吃的，你想想你们要一起玩什么？"', feedback: '你选择了积极支持孩子的社交发展——主动帮他创造社交机会，同时引导他学会招待朋友。', score: 12 },
+        { text: '🤔 "可以呀，不过你得先告诉妈妈小雨是谁，她爸爸妈妈同意吗？"', feedback: '你选择了在支持的同时保持谨慎——这是非常成熟的做法，既不打击孩子的社交热情，又关注安全。', score: 11 },
+        { text: '📅 "这周末妈妈有点忙，下次再说吧。"', feedback: '推迟孩子的社交请求可能会让他觉得交朋友这件事"不重要"。即使时间不合适，也可以和孩子一起找另一个时间。', score: 5 },
+      ]
+    }
+  ];
+
+  const notifications = [
+    { body: '妈妈，今天的数学作业好难啊，我可不可以先玩一会儿？🥺', taskIdx: 0 },
+    { body: '呜呜呜，妈妈，有个同学推了我一下，我好委屈，我该怎么办？😢', taskIdx: 1 },
+    { body: '妈妈妈妈！老师今天夸我了！说我画画特别有创意！你猜我画了什么？😆', taskIdx: 2 },
+  ];
+
+  // Find index of the current event page
+  let currentPageIdx = pages.findIndex(p => p.type === 'current');
+  if (currentPageIdx === -1) currentPageIdx = 0;
+
+  // Selected date for day-based navigation
+  let selectedDate = pages[currentPageIdx].date;
+
+  // Get page indices for the selected date
+  function getDayPageIndices(date) {
+    return pages.map((p, i) => ({ idx: i, page: p }))
+      .filter(x => x.page.date === date)
+      .map(x => x.idx);
+  }
+
+  // ========== Render ==========
+  function renderPage(idx) {
+    const p = pages[idx];
+    const pageEl = document.getElementById('currentPage');
+
+    // Reset page classes
+    pageEl.className = 'page';
+
+    if (p.type === 'locked') {
+      pageEl.classList.add('locked-page');
+      pageEl.innerHTML = `
+        <div class="page-day-header">
+          <div class="page-day">${p.date}</div>
+        </div>
+        <div class="locked-content">
+          <div class="lock-big">🔒</div>
+          <p>这一页还没有到来</p>
+          <p style="margin-top:6px;font-size:11px;color:var(--gray100)">继续陪伴小明成长吧...</p>
+        </div>
+      `;
+    } else if (p.type === 'current') {
+      pageEl.innerHTML = `
+        <div class="page-day-header">
+          <div class="page-day">${p.date}</div>
+          <div class="page-age">${p.time} · ${p.age}</div>
+        </div>
+        <div class="page-illustration ${p.scene}">${p.emoji}</div>
+        <div class="page-event-desc">${p.eventDesc}</div>
+        <div class="page-prompt">正在发生的事件</div>
+      `;
+    } else {
+      // completed or failed
+      if (p.type === 'failed') pageEl.classList.add('failed-page');
+      pageEl.innerHTML = `
+        <div class="page-day-header">
+          <div class="page-day">${p.date}</div>
+          <div class="page-age">${p.time} · ${p.age}</div>
+        </div>
+        <div class="page-illustration ${p.scene}">${p.emoji}</div>
+        <div class="page-story">${p.story}</div>
+      `;
+    }
+
+    renderDots();
+    renderCalendar();
+    const dayPages = getDayPageIndices(selectedDate);
+    const posInDay = dayPages.indexOf(idx);
+    document.getElementById('prevBtn').disabled = posInDay <= 0;
+    document.getElementById('nextBtn').disabled = posInDay >= dayPages.length - 1;
+    document.getElementById('bookProgress').textContent = `${posInDay + 1} / ${dayPages.length} 事件 · ${selectedDate}`;
+  }
+
+  function renderDots() {
+    const dotsEl = document.getElementById('pageDots');
+    const dayPages = getDayPageIndices(selectedDate);
+    dotsEl.innerHTML = dayPages.map(i => {
+      const p = pages[i];
+      let cls = 'page-dot';
+      if (i === currentPageIdx) cls += ' active';
+      else if (p.type === 'completed') cls += ' completed-dot';
+      else if (p.type === 'failed') cls += ' failed-dot';
+      else if (p.type === 'current') cls += ' current-dot';
+      else if (p.type === 'locked') cls += ' locked-dot';
+      return `<div class="${cls}" onclick="goToPage(${i})"></div>`;
+    }).join('');
+  }
+
+  // ========== Calendar Strip ==========
+  // Build calendar days from pages data + future locked days
+  function getCalendarDays() {
+    // Group pages by date
+    const dayMap = {};
+    pages.forEach((p, i) => {
+      if (!dayMap[p.date]) dayMap[p.date] = { date: p.date, pages: [], types: [] };
+      dayMap[p.date].pages.push(i);
+      dayMap[p.date].types.push(p.type);
+    });
+    const existingDays = Object.values(dayMap);
+
+    // Add future locked days to fill a 14-day cycle
+    const futureDates = ['3月14日','3月15日','3月16日','3月17日','3月18日','3月19日','3月20日','3月21日','3月22日','3月23日'];
+    const totalTarget = 14;
+    let allDays = [...existingDays];
+    for (let i = 0; allDays.length < totalTarget && i < futureDates.length; i++) {
+      if (!dayMap[futureDates[i]]) {
+        allDays.push({ date: futureDates[i], pages: [], types: ['locked'] });
+      }
+    }
+    return allDays;
+  }
+
+  function renderCalendar() {
+    const strip = document.getElementById('calendarStrip');
+    const days = getCalendarDays();
+    strip.innerHTML = days.map((day, di) => {
+      const match = day.date.match(/(\d+)月(\d+)/);
+      const month = match ? match[1] : '';
+      const dayNum = match ? match[2] : '';
+
+      // Determine day state
+      let cls = 'cal-day';
+      const hasCompleted = day.types.includes('completed');
+      const hasFailed = day.types.includes('failed');
+      const hasCurrent = day.types.includes('current');
+      const allLocked = day.types.every(t => t === 'locked');
+
+      if (allLocked && day.pages.length === 0) {
+        cls += ' cal-locked';
+      } else if (hasCurrent) {
+        cls += ' cal-today';
+      } else if (hasFailed && !hasCompleted) {
+        cls += ' cal-has-failed';
+      } else if (hasFailed && hasCompleted) {
+        cls += ' cal-has-failed';
+      } else if (hasCompleted) {
+        cls += ' cal-completed';
+      } else if (allLocked) {
+        cls += ' cal-locked';
+      }
+
+      // Highlight if this day contains the currently viewed page
+      if (day.date === selectedDate) cls += ' cal-active';
+
+      // Event dots
+      let dots = '';
+      if (day.pages.length > 0 && !allLocked) {
+        dots = day.pages.map(pi => {
+          const t = pages[pi]?.type;
+          let color = 'var(--gray300)';
+          if (t === 'completed') color = 'var(--green)';
+          else if (t === 'failed') color = 'var(--red)';
+          else if (t === 'current') color = 'var(--yellow)';
+          return `<span style="background:${color}"></span>`;
+        }).join('');
+      }
+
+      // Click: select this day and go to first page
+      const firstPageIdx = day.pages.length > 0 ? day.pages[0] : -1;
+      const onclick = firstPageIdx >= 0 && !allLocked ? `onclick="selectDay('${day.date}', ${firstPageIdx})"` : '';
+
+      return `<div class="${cls}" ${onclick}>
+        <div class="cal-date">${month}月</div>
+        <div class="cal-num">${dayNum}</div>
+        <div class="cal-dots">${dots}</div>
+      </div>`;
+    }).join('');
+
+    // Auto-scroll to active day
+    const activeDay = strip.querySelector('.cal-active') || strip.querySelector('.cal-today');
+    if (activeDay) {
+      setTimeout(() => {
+        activeDay.scrollIntoView({ inline: 'center', behavior: 'smooth', block: 'nearest' });
+      }, 50);
+    }
+  }
+
+  function flipPage(dir) {
+    const dayPages = getDayPageIndices(selectedDate);
+    const posInDay = dayPages.indexOf(currentPageIdx);
+    const newPos = posInDay + dir;
+    if (newPos < 0 || newPos >= dayPages.length) return;
+
+    const newIdx = dayPages[newPos];
+    const pageEl = document.getElementById('currentPage');
+    pageEl.classList.add('flip-out');
+
+    setTimeout(() => {
+      currentPageIdx = newIdx;
+      renderPage(currentPageIdx);
+      pageEl.classList.remove('flip-out');
+      pageEl.classList.add('flip-in');
+      setTimeout(() => pageEl.classList.remove('flip-in'), 300);
+    }, 250);
+  }
+
+  function goToPage(idx) {
+    if (idx === currentPageIdx) return;
+    selectedDate = pages[idx].date;
+    const pageEl = document.getElementById('currentPage');
+    pageEl.classList.add('flip-out');
+    setTimeout(() => {
+      currentPageIdx = idx;
+      renderPage(currentPageIdx);
+      pageEl.classList.remove('flip-out');
+      pageEl.classList.add('flip-in');
+      setTimeout(() => pageEl.classList.remove('flip-in'), 300);
+    }, 250);
+  }
+
+  function selectDay(date, firstPageIdx) {
+    selectedDate = date;
+    if (firstPageIdx !== currentPageIdx) {
+      goToPage(firstPageIdx);
+    } else {
+      renderDots();
+      renderCalendar();
+      const dayPages = getDayPageIndices(selectedDate);
+      const posInDay = dayPages.indexOf(currentPageIdx);
+      document.getElementById('prevBtn').disabled = posInDay <= 0;
+      document.getElementById('nextBtn').disabled = posInDay >= dayPages.length - 1;
+      document.getElementById('bookProgress').textContent = `${posInDay + 1} / ${dayPages.length} 事件 · ${selectedDate}`;
+    }
+  }
+
+  function goToCurrentEvent() {
+    const idx = pages.findIndex(p => p.type === 'current');
+    if (idx !== -1) {
+      goToPage(idx);
+      setTimeout(() => openTask(pages[idx].taskIdx), 400);
+    }
+  }
+
+  // ========== Task Interaction ==========
+  function openTask(idx) {
+    const task = taskData[idx];
+    if (!task) return;
+    document.getElementById('modalScene').querySelector('.scene-emoji').textContent = task.emoji;
+    document.getElementById('modalTitle').textContent = task.title;
+    document.getElementById('modalDesc').textContent = task.desc;
+    const choiceList = document.getElementById('choiceList');
+    choiceList.innerHTML = '';
+    task.choices.forEach((c, i) => {
+      const btn = document.createElement('div');
+      btn.className = 'choice-btn';
+      btn.textContent = c.text;
+      btn.onclick = () => makeChoice(idx, i);
+      choiceList.appendChild(btn);
+    });
+    document.getElementById('modalOverlay').classList.add('show');
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('show');
+  }
+
+  function makeChoice(taskIdx, choiceIdx) {
+    const choice = taskData[taskIdx].choices[choiceIdx];
+    closeModal();
+    // Reset dialogue — hide entirely
+    dialogueLines = [];
+    dialogueStep = 0;
+    dialogueTaskIdx = -1;
+    document.getElementById('dialogueOverlay').style.display = 'none';
+    document.getElementById('feedbackText').textContent = choice.feedback;
+    document.getElementById('feedbackScore').textContent = `育儿洞察力 +${choice.score} ✨`;
+    const toast = document.getElementById('feedbackToast');
+    toast.classList.add('show');
+    const scoreEl = document.getElementById('insightNum');
+    scoreEl.textContent = parseInt(scoreEl.textContent) + choice.score;
+    setTimeout(() => {
+      toast.classList.remove('show');
+      setTimeout(() => {
+        document.getElementById('askmePopup').classList.add('show');
+      }, 500);
+    }, 3000);
+  }
+
+  // ========== Notifications & Controls ==========
+  let notifClickAction = 'task'; // 'task' or 'childAlert'
+  let currentNotifIdx = 0;
+
+  function showNotification(idx) {
+    notifClickAction = 'task';
+    currentNotifIdx = idx;
+    document.getElementById('notifAvatar').textContent = '👦';
+    document.getElementById('notifAppName').textContent = '小明';
+    document.getElementById('notifBody').textContent = notifications[idx].body;
+    document.getElementById('notifOverlay').classList.add('show');
+  }
+
+  function showChildAlertNotif() {
+    notifClickAction = 'childAlert';
+    document.getElementById('notifAvatar').textContent = '🔔';
+    document.getElementById('notifAppName').textContent = '谷积 · 儿童端提醒';
+    document.getElementById('notifBody').textContent = '小明最近在"心事树洞"里问了一个关于"死亡"的问题，可能需要你关注一下。';
+    document.getElementById('notifOverlay').classList.add('show');
+  }
+
+  function handleNotifClick() {
+    dismissNotification();
+    if (notifClickAction === 'sandplayReport') {
+      if (latestSandplayReport) {
+        navigateTo('sandplay');
+        var latestWork = savedSandplays.length > 0 ? savedSandplays[0].items : null;
+        showReport(latestSandplayReport, latestWork);
+      } else {
+        alert('还没有箱庭报告哦，请先让小朋友完成一个沙盘作品～');
+      }
+    } else if (notifClickAction === 'childAlert') {
+      openChildAlert();
+    } else {
+      openTask(notifications[currentNotifIdx].taskIdx);
+    }
+  }
+
+  function dismissNotification() {
+    document.getElementById('notifOverlay').classList.remove('show');
+  }
+
+  function toggleAskMe() {
+    document.getElementById('askmePopup').classList.toggle('show');
+  }
+
+  // ========== AskMe Chat ==========
+  const chatFlow = [
+    {
+      ai: '你刚才选择了先让小明休息 10 分钟再写作业。这其实是一个很棒的选择！\n\n5 岁的孩子注意力集中时间大约只有 10-15 分钟。放学后经过一整天的刺激，大脑需要一个"切换"的缓冲期。你给他的这 10 分钟，本质上是在帮他的大脑"换挡"。',
+      tag: '基于发展心理学',
+      suggestions: [
+        '那如果他休息完还是不想写呢？',
+        '10 分钟够吗？会不会太短了？',
+        '其他家长一般怎么处理这种情况？',
+      ]
+    },
+    {
+      // Response to first suggestion
+      responses: [
+        {
+          ai: '这是个很实际的问题！如果 10 分钟后他还是抗拒，可以试试"番茄工作法"的儿童版：\n\n先从最简单的一道题开始，告诉他"我们就做这一道试试"。完成后立刻表扬他。很多时候，孩子抗拒的不是作业本身，而是"一大堆作业"带来的压迫感。\n\n根据小明过去的表现，他一旦开始做了，通常都能坚持下去。',
+          tag: '基于小明的行为模式',
+          suggestions: [
+            '那长期来看怎么培养他的学习习惯？',
+            '明白了，谢谢！',
+          ]
+        },
+        {
+          ai: '10 分钟对 5 岁的孩子来说是一个很合适的长度。太短了（比如 3 分钟）起不到放松的效果，太长了（比如 30 分钟）孩子会完全进入"玩耍模式"，再切换回来会更难。\n\n小技巧：可以让小明自己选择这 10 分钟做什么——吃水果、搭积木、或者就是发呆。让他有"自主权"的感觉，回来写作业时抵触会更小。',
+          tag: '注意力管理建议',
+          suggestions: [
+            '有道理，那他选了玩手机怎么办？',
+            '明白了，谢谢！',
+          ]
+        },
+        {
+          ai: '根据谷积社区的数据，面对"不想写作业"这个场景：\n\n• 38% 的家长选择了"陪伴式严格要求"\n• 45% 的家长选择了"先休息再学习"\n• 17% 的家长选择了"完全顺从"\n\n你的选择和大多数家长一致，说明你很理解孩子的节奏。不过每个孩子不一样——小明属于"慢热型"，所以先缓冲再开始特别适合他。',
+          tag: '社区数据洞察',
+          suggestions: [
+            '小明是怎么被分析为"慢热型"的？',
+            '明白了，谢谢！',
+          ]
+        },
+      ]
+    },
+    {
+      // Final round responses
+      finalResponses: [
+        {
+          ai: '培养长期学习习惯，关键是"仪式感"而不是"强制感"。比如：\n\n1. 固定一个"作业时间"，每天同一个时间段\n2. 准备一个小明喜欢的专属文具盒\n3. 完成后在日历上贴一颗星星\n\n小明目前对"被表扬"很敏感（这是好事！），可以利用这个特点，用正向反馈来巩固习惯。坚持 21 天你就会看到变化。',
+          tag: '习惯养成建议',
+        },
+        {
+          ai: '很高兴能帮到你！记住，育儿没有标准答案，你愿意思考和尝试，本身就是最好的态度。\n\n小明很幸运有你这样愿意理解他的家长。有任何问题随时来找我聊！',
+          tag: '育儿洞察力 +5 ✨',
+        },
+        {
+          ai: '好问题！手机和平板对孩子来说刺激太强烈了——10 分钟根本停不下来。\n\n建议在"休息选项"里不包含电子设备。可以跟小明提前约定好："休息时间可以吃东西、玩玩具、画画，但不看手机哦。"\n\n把规则提前讲清楚，比事后抢手机要好得多。小明很讲理的，提前说好他一般都能接受。',
+          tag: '基于小明的性格特点',
+        },
+        {
+          ai: '这是根据小明过去几天的行为数据分析的：\n\n• 在新环境（幼儿园第一天）中，他需要较长时间适应\n• 面对新老师时先观望，确认安全后才主动互动\n• 做作业前需要缓冲时间\n\n这些都是"慢热型"孩子的典型表现——他们不是不行，只是需要多一点时间来准备自己。这种性格的孩子一旦适应了，表现通常会很稳定。',
+          tag: '性格分析模型',
+        },
+      ]
+    }
+  ];
+
+  // Child alert chat flow (儿童端上下文)
+  const childAlertFlow = [
+    {
+      ai: '小明今天在儿童端的"心事树洞"里写了一段话：\n\n"爷爷去哪里了？妈妈说爷爷去了很远的地方，但是为什么不带我去？"\n\n看起来小明最近在思考关于"死亡"和"分离"的问题。这在 5 岁左右的孩子中很常见——他们开始意识到"永远"这个概念了。',
+      tag: '来自儿童端 · 心事树洞',
+      suggestions: [
+        '我该怎么跟他解释这个问题？',
+        '他最近还有其他异常表现吗？',
+        '5 岁的孩子能理解死亡吗？',
+      ]
+    },
+    {
+      responses: [
+        {
+          ai: '对 5 岁的孩子解释死亡，最重要的原则是：诚实但温柔，具体但不恐怖。\n\n建议你可以这样说：\n"爷爷的身体老了，不能再工作了，所以他去休息了。他虽然不能来看你了，但他一直在你心里。你想爷爷的时候，可以跟妈妈说。"\n\n避免说"睡着了"（孩子会怕睡觉）或"去旅行了"（孩子会等他回来）。',
+          tag: '基于儿童心理发展建议',
+          suggestions: [
+            '如果他继续追问怎么办？',
+            '明白了，我今晚试试跟他聊。',
+          ]
+        },
+        {
+          ai: '根据儿童端最近一周的数据：\n\n• 小明的"心情日记"连续 3 天画了灰色的画\n• 在故事游戏里选择了"一个人待着"的选项（之前都选"找朋友玩"）\n• 昨天在树洞里写了"想爷爷"\n\n这些信号组合起来，说明他正在内心消化这件事。不需要过度紧张，但建议你主动找他聊一聊，让他知道"想念一个人"是正常的。',
+          tag: '儿童端行为数据分析',
+          suggestions: [
+            '我该怎么开口跟他聊这个话题？',
+            '谢谢，我会多关注他的。',
+          ]
+        },
+        {
+          ai: '5 岁的孩子对死亡的理解和大人很不一样：\n\n• 3-5 岁：觉得死亡是"暂时的"，像出门旅行一样会回来\n• 5-7 岁：开始理解死亡是"不可逆的"，但觉得只发生在别人身上\n• 7-9 岁：理解死亡是普遍的，可能会对自己和父母产生担忧\n\n小明现在正处于从"暂时"到"不可逆"的认知转变期，所以他会反复问"为什么不回来"。这是正常的认知发展，不是心理问题。',
+          tag: '皮亚杰认知发展理论',
+          suggestions: [
+            '那我该怎么引导他度过这个阶段？',
+            '明白了，谢谢解释。',
+          ]
+        },
+      ]
+    },
+    {
+      finalResponses: [
+        {
+          ai: '如果他继续追问，不要回避，也不要编故事。你可以反问他：\n\n"你觉得爷爷现在在做什么呢？"\n\n让他用自己的方式去理解。5 岁的孩子往往会给出让你意外的温暖答案。然后你只需要肯定他："嗯，妈妈觉得你说得对。"\n\n关键是让他感受到：谈论这个话题是安全的，妈妈不会因为他的问题而难过。',
+          tag: '育儿洞察力 +8 ✨',
+        },
+        {
+          ai: '你能关注到孩子的内心变化，本身就说明你是一个很用心的家长。\n\n今晚可以找一个安静的时间，比如睡前，自然地聊起来。不需要刻意，就从"你今天在想什么呀"开始就好。\n\n有任何后续情况，随时来找我聊。我会持续关注小明在儿童端的表现。',
+          tag: '育儿洞察力 +5 ✨',
+        },
+        {
+          ai: '开口的方式很重要。建议不要直接问"你是不是想爷爷了"，这样会让孩子觉得自己被监视了。\n\n更好的方式是：\n1. 找一个自然的切入点，比如看到全家福\n2. 你先分享自己的感受："妈妈有时候也会想爷爷呢"\n3. 让他主动接话\n\n孩子看到大人也会想念、也会难过，会更愿意表达自己的感受。',
+          tag: '育儿洞察力 +8 ✨',
+        },
+        {
+          ai: '不客气！再补充一点：这个阶段可以给小明读一些关于"失去"主题的绘本，比如《爷爷变成了幽灵》或《獾的礼物》。\n\n通过故事的方式，让他在安全的距离里去理解和感受，比直接谈论要柔和得多。我在"推荐阅读"里给你标记了几本，有空可以看看。',
+          tag: '育儿洞察力 +5 ✨',
+        },
+      ]
+    }
+  ];
+
+  let chatRound = 0;
+  let lastChoiceIdx = 0;
+  let activeChatFlow = chatFlow; // which flow is active
+
+  function openChat() {
+    document.getElementById('askmePopup').classList.remove('show');
+    activeChatFlow = chatFlow;
+    startChatWithFlow(activeChatFlow);
+  }
+
+  function openChildAlert() {
+    activeChatFlow = childAlertFlow;
+    startChatWithFlow(activeChatFlow);
+  }
+
+  function startChatWithFlow(flow) {
+    document.getElementById('chatOverlay').classList.add('show');
+    chatRound = 0;
+    const msgEl = document.getElementById('chatMessages');
+    msgEl.innerHTML = '';
+    document.getElementById('chatSuggestions').innerHTML = '';
+    showTyping(() => {
+      addAiMessage(flow[0].ai, flow[0].tag);
+      showSuggestions(flow[0].suggestions);
+    });
+  }
+
+  function closeChat() {
+    document.getElementById('chatOverlay').classList.remove('show');
+  }
+
+  function showTyping(callback) {
+    const msgEl = document.getElementById('chatMessages');
+    const typing = document.createElement('div');
+    typing.className = 'chat-typing';
+    typing.innerHTML = '<span>·</span><span>·</span><span>·</span>';
+    msgEl.appendChild(typing);
+    msgEl.scrollTop = msgEl.scrollHeight;
+    setTimeout(() => {
+      typing.remove();
+      callback();
+    }, 1200);
+  }
+
+  function addAiMessage(text, tag) {
+    const msgEl = document.getElementById('chatMessages');
+    const div = document.createElement('div');
+    div.className = 'chat-msg ai';
+    div.innerHTML = text.replace(/\n/g, '<br>') + (tag ? `<div class="msg-tag">${tag}</div>` : '');
+    msgEl.appendChild(div);
+    msgEl.scrollTop = msgEl.scrollHeight;
+  }
+
+  function addUserMessage(text) {
+    const msgEl = document.getElementById('chatMessages');
+    const div = document.createElement('div');
+    div.className = 'chat-msg user';
+    div.textContent = text;
+    msgEl.appendChild(div);
+    msgEl.scrollTop = msgEl.scrollHeight;
+  }
+
+  function showSuggestions(suggestions) {
+    const sugEl = document.getElementById('chatSuggestions');
+    sugEl.innerHTML = '';
+    suggestions.forEach((s, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'chat-suggest-btn';
+      btn.textContent = s;
+      btn.onclick = () => handleSuggestionClick(s, i);
+      sugEl.appendChild(btn);
+    });
+  }
+
+  function handleSuggestionClick(text, idx) {
+    document.getElementById('chatSuggestions').innerHTML = '';
+    addUserMessage(text);
+    chatRound++;
+
+    if (chatRound === 1) {
+      lastChoiceIdx = idx;
+      const resp = activeChatFlow[1].responses[idx];
+      showTyping(() => {
+        addAiMessage(resp.ai, resp.tag);
+        if (resp.suggestions) showSuggestions(resp.suggestions);
+      });
+    } else if (chatRound === 2) {
+      let finalResp;
+      if (lastChoiceIdx === 0) finalResp = activeChatFlow[2].finalResponses[idx === 0 ? 0 : 1];
+      else if (lastChoiceIdx === 1) finalResp = activeChatFlow[2].finalResponses[idx === 0 ? 2 : 1];
+      else finalResp = activeChatFlow[2].finalResponses[idx === 0 ? 3 : 1];
+      showTyping(() => {
+        addAiMessage(finalResp.ai, finalResp.tag);
+        if (finalResp.tag && finalResp.tag.includes('+')) {
+          const match = finalResp.tag.match(/\+(\d+)/);
+          if (match) {
+            const scoreEl = document.getElementById('insightNum');
+            scoreEl.textContent = parseInt(scoreEl.textContent) + parseInt(match[1]);
+          }
+        }
+      });
+    }
+  }
+
+  function showPunishment() {
+    setPixelScene('sad');
+    document.getElementById('childActivity').textContent = '小明一个人坐在角落里，抱着膝盖不说话...';
+    const dims = document.querySelectorAll('.dim-tag');
+    dims[0].className = 'dim-tag warn';
+    dims[0].textContent = '安全感 下降';
+    dims[1].className = 'dim-tag warn';
+    dims[1].textContent = '自信心 下降';
+    document.getElementById('notifBody').textContent = '妈妈，你今天怎么没理我... 我一个人把作业乱写了一通，写错了好多，今晚不想说话了。😢';
+    document.getElementById('notifOverlay').classList.add('show');
+  }
+
+  function resetDemo() {
+    setPixelScene('reading');
+    document.getElementById('childActivity').textContent = '正乖乖坐在书桌前看绘本，不时发出咯咯的笑声。';
+    document.getElementById('insightNum').textContent = '285';
+    const dims = document.querySelectorAll('.dim-tag');
+    dims[0].className = 'dim-tag good'; dims[0].textContent = '安全感 良好';
+    dims[1].className = 'dim-tag good'; dims[1].textContent = '自信心 稳定';
+    document.getElementById('notifOverlay').classList.remove('show');
+    document.getElementById('modalOverlay').classList.remove('show');
+    document.getElementById('feedbackToast').classList.remove('show');
+    document.getElementById('askmePopup').classList.remove('show');
+    document.getElementById('chatOverlay').classList.remove('show');
+    currentPageIdx = pages.findIndex(p => p.type === 'current');
+    renderPage(currentPageIdx);
+  }
+
+  // ========== Draggable AskMe Bubble ==========
+  (function() {
+    const bubble = document.querySelector('.askme-bubble');
+    const frame = document.getElementById('phoneFrame');
+    let isDragging = false, hasMoved = false;
+    let startX, startY, origX, origY;
+
+    function getPos(e) {
+      const p = e.touches ? e.touches[0] : e;
+      return { x: p.clientX, y: p.clientY };
+    }
+
+    function onStart(e) {
+      const pos = getPos(e);
+      const rect = bubble.getBoundingClientRect();
+      startX = pos.x; startY = pos.y;
+      origX = rect.left; origY = rect.top;
+      isDragging = true; hasMoved = false;
+      bubble.classList.add('dragging');
+    }
+
+    function onMove(e) {
+      if (!isDragging) return;
+      const pos = getPos(e);
+      const dx = pos.x - startX, dy = pos.y - startY;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) hasMoved = true;
+      if (!hasMoved) return;
+      e.preventDefault();
+      const frameRect = frame.getBoundingClientRect();
+      let newX = origX + dx - frameRect.left;
+      let newY = origY + dy - frameRect.top;
+      // Clamp inside phone frame (above tab bar)
+      newX = Math.max(4, Math.min(newX, frameRect.width - 56));
+      newY = Math.max(54, Math.min(newY, frameRect.height - 83 - 56));
+      bubble.style.left = newX + 'px';
+      bubble.style.right = 'auto';
+      bubble.style.top = newY + 'px';
+      bubble.style.bottom = 'auto';
+    }
+
+    function onEnd() {
+      if (!isDragging) return;
+      isDragging = false;
+      bubble.classList.remove('dragging');
+      // Snap to nearest edge (left or right)
+      const frameRect = frame.getBoundingClientRect();
+      const bubbleRect = bubble.getBoundingClientRect();
+      const centerX = bubbleRect.left + 26 - frameRect.left;
+      if (centerX < frameRect.width / 2) {
+        bubble.style.left = '12px'; bubble.style.right = 'auto';
+      } else {
+        bubble.style.left = 'auto'; bubble.style.right = '12px';
+      }
+      // If didn't drag, treat as click
+      if (!hasMoved) toggleAskMe();
+    }
+
+    bubble.addEventListener('mousedown', onStart);
+    bubble.addEventListener('touchstart', onStart, { passive: true });
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('touchmove', onMove, { passive: false });
+    window.addEventListener('mouseup', onEnd);
+    window.addEventListener('touchend', onEnd);
+    // Remove the onclick to avoid double-trigger
+    bubble.removeAttribute('onclick');
+  })();
+
+  // ========== Pixel Art Engine ==========
+  const PX = (() => {
+    const canvas = document.getElementById('pixelCanvas');
+    const ctx = canvas.getContext('2d');
+    const W = 168, H = 96;
+    let frame = 0, currentScene = 'reading', animId = null;
+
+    // Color palette
+    const C = {
+      skin: '#FFCC99', skinDark: '#E6B87A', hair: '#4A3728', hairHi: '#6B5240',
+      shirt: '#5B9BD5', shirtDark: '#4A87C0', pants: '#4A6FA5', pantsDark: '#3A5A85',
+      shoe: '#3D3D3D',
+      // indoor
+      wall: '#E8DDD0', wallDark: '#D4C9B8', floor: '#C9A96E', floorDark: '#B8944F',
+      desk: '#A0784A', deskDark: '#8B6540', deskTop: '#B8925E',
+      bookA: '#E85050', bookB: '#5090E8', bookC: '#50C878', bookD: '#FFB84D',
+      window: '#87CEEB', windowFrame: '#D4C9B8', windowLight: '#B0E0F0',
+      shelf: '#8B7355', lamp: '#FFE066', lampShade: '#FFD700',
+      // outdoor
+      sky: '#87CEEB', skyHi: '#A8D8F0', grass: '#5CAD5C', grassDark: '#4A8F4A',
+      grassHi: '#7BC67B', dirt: '#C9A96E', tree: '#3B7A3B', trunk: '#7A5C3A',
+      cloud: '#F0F0F0', cloudHi: '#FFFFFF',
+      sun: '#FFE066', sunGlow: '#FFF4B0',
+      // sad
+      wallSad: '#9A9098', floorSad: '#7A7470',
+      shirtSad: '#7888A0',
+    };
+
+    function px(x, y, color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y, 1, 1);
+    }
+
+    function rect(x, y, w, h, color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y, w, h);
+    }
+
+    // ---- Backgrounds ----
+    function drawIndoorBg() {
+      rect(0, 0, W, 60, C.wall);
+      rect(0, 60, W, 36, C.floor);
+      // baseboard
+      rect(0, 58, W, 3, C.wallDark);
+      // floor lines
+      for (let i = 0; i < W; i += 20) {
+        rect(i, 60, 1, 36, C.floorDark);
+      }
+      // window
+      rect(12, 10, 30, 28, C.windowFrame);
+      rect(14, 12, 26, 24, C.window);
+      rect(14, 12, 26, 8, C.windowLight);
+      rect(26, 12, 2, 24, C.windowFrame);
+      rect(14, 23, 26, 2, C.windowFrame);
+      // curtains
+      rect(10, 8, 3, 32, '#D4B8A0');
+      rect(43, 8, 3, 32, '#D4B8A0');
+      // bookshelf on right wall
+      rect(130, 12, 30, 4, C.shelf);
+      rect(130, 26, 30, 4, C.shelf);
+      rect(130, 40, 30, 4, C.shelf);
+      // books on shelf
+      const bookColors = [C.bookA, C.bookB, C.bookC, C.bookD, C.bookA, C.bookB];
+      for (let i = 0; i < 6; i++) {
+        rect(132 + i * 4, 16, 3, 10, bookColors[i]);
+        rect(132 + i * 4, 30, 3, 10, bookColors[(i+2)%6]);
+      }
+      // small picture on wall
+      rect(70, 15, 16, 12, '#D4C9B8');
+      rect(72, 17, 12, 8, '#A0D0A0');
+      // ceiling lamp
+      rect(82, 0, 4, 6, '#888');
+      rect(78, 6, 12, 3, C.lampShade);
+    }
+
+    function drawOutdoorBg() {
+      // sky gradient
+      rect(0, 0, W, 55, C.sky);
+      rect(0, 0, W, 20, C.skyHi);
+      // sun
+      rect(140, 8, 10, 10, C.sun);
+      rect(138, 10, 14, 6, C.sunGlow);
+      rect(142, 6, 6, 14, C.sunGlow);
+      // clouds
+      drawCloud(20, 10);
+      drawCloud(90, 16);
+      drawCloud(55, 6);
+      // distant hills
+      for (let x = 0; x < W; x++) {
+        const hillH = Math.sin(x * 0.03) * 6 + Math.sin(x * 0.07) * 3 + 48;
+        rect(x, Math.floor(hillH), 1, 58 - Math.floor(hillH), '#6AAF6A');
+      }
+      // grass ground
+      rect(0, 55, W, 41, C.grass);
+      rect(0, 58, W, 38, C.grassDark);
+      // grass details
+      for (let i = 0; i < 30; i++) {
+        const gx = (i * 7 + 3) % W;
+        rect(gx, 54, 1, 2, C.grassHi);
+      }
+      // dirt path
+      rect(60, 60, 48, 36, C.dirt);
+      rect(62, 62, 44, 34, '#D4B88A');
+      // trees
+      drawTree(10, 32);
+      drawTree(145, 28);
+      // flowers
+      px(30, 54, '#FF6B6B'); px(31, 53, '#FF6B6B');
+      px(50, 55, '#FFD700'); px(51, 54, '#FFD700');
+      px(120, 54, '#FF69B4'); px(121, 53, '#FF69B4');
+    }
+
+    function drawSadBg() {
+      rect(0, 0, W, 60, C.wallSad);
+      rect(0, 60, W, 36, C.floorSad);
+      rect(0, 58, W, 3, '#686068');
+      // dim window
+      rect(12, 10, 30, 28, '#686068');
+      rect(14, 12, 26, 24, '#4A5A6A');
+      rect(26, 12, 2, 24, '#686068');
+      rect(14, 23, 26, 2, '#686068');
+      // rain on window
+      for (let i = 0; i < 5; i++) {
+        const rx = 16 + i * 5;
+        const ry = 14 + (frame * 2 + i * 3) % 10;
+        px(rx, ry, '#8AB8D8');
+        px(rx, ry + 1, '#8AB8D8');
+      }
+    }
+
+    function drawCloud(x, y) {
+      rect(x, y+1, 12, 4, C.cloud);
+      rect(x+2, y, 8, 1, C.cloud);
+      rect(x+1, y+5, 10, 1, C.cloud);
+      rect(x+3, y, 4, 1, C.cloudHi);
+    }
+
+    function drawTree(x, y) {
+      // trunk
+      rect(x+5, y+14, 4, 12, C.trunk);
+      rect(x+6, y+14, 2, 12, '#8B7248');
+      // foliage
+      rect(x+1, y, 12, 6, C.tree);
+      rect(x, y+3, 14, 6, C.tree);
+      rect(x+2, y+9, 10, 5, C.tree);
+      // highlights
+      rect(x+3, y+1, 4, 2, '#4A9A4A');
+    }
+
+    // ---- Character sprites ----
+    function drawKidReading(x, y, f) {
+      // sitting pose: kid on chair at desk
+      // desk
+      rect(x-8, y+4, 28, 3, C.deskTop);
+      rect(x-6, y+7, 3, 14, C.desk);
+      rect(x+17, y+7, 3, 14, C.desk);
+      // chair
+      rect(x+2, y+12, 10, 2, C.desk);
+      rect(x+2, y+14, 2, 8, C.deskDark);
+      rect(x+10, y+14, 2, 8, C.deskDark);
+      rect(x+2, y+6, 2, 8, C.deskDark); // back
+      // book on desk
+      const bookBob = f % 2 === 0 ? 0 : 0;
+      rect(x+5, y+2 + bookBob, 8, 3, C.bookA);
+      rect(x+9, y+2 + bookBob, 1, 3, '#C04040');
+      // pages
+      rect(x+6, y+2 + bookBob, 3, 2, '#FFF8F0');
+      rect(x+10, y+2 + bookBob, 3, 2, '#FFF8F0');
+      // kid body (sitting)
+      // legs
+      rect(x+4, y+14, 3, 4, C.pants);
+      rect(x+8, y+14, 3, 4, C.pants);
+      // shoes
+      rect(x+3, y+18, 4, 2, C.shoe);
+      rect(x+8, y+18, 4, 2, C.shoe);
+      // torso
+      rect(x+4, y+8, 7, 6, C.shirt);
+      rect(x+5, y+8, 5, 6, C.shirtDark);
+      // arms reaching to book
+      rect(x+3, y+8, 2, 5, C.shirt);
+      rect(x+10, y+8, 2, 5, C.shirt);
+      rect(x+3, y+5, 2, 3, C.skin); // left hand on book
+      rect(x+10, y+5, 2, 3, C.skin); // right hand on book
+      // head
+      const headBob = f % 4 < 2 ? 0 : -1;
+      rect(x+4, y - 2 + headBob, 7, 8, C.skin);
+      // hair
+      rect(x+4, y - 3 + headBob, 7, 3, C.hair);
+      rect(x+3, y - 2 + headBob, 1, 4, C.hair);
+      rect(x+11, y - 2 + headBob, 1, 4, C.hair);
+      rect(x+5, y - 3 + headBob, 3, 1, C.hairHi);
+      // face - looking down at book
+      px(x+5, y + 2 + headBob, '#3D2D1D'); // left eye
+      px(x+9, y + 2 + headBob, '#3D2D1D'); // right eye
+      // smile
+      px(x+6, y + 4 + headBob, '#E89070');
+      px(x+7, y + 4 + headBob, '#E89070');
+      px(x+8, y + 4 + headBob, '#E89070');
+    }
+
+    function drawKidOutdoor(x, y, f) {
+      // running/kicking ball
+      const runCycle = f % 4;
+      const bounce = runCycle < 2 ? 0 : -1;
+      const legSwap = runCycle < 2;
+      // legs
+      if (legSwap) {
+        rect(x+2, y+12+bounce, 3, 5, C.pants);
+        rect(x+6, y+14+bounce, 3, 3, C.pants);
+      } else {
+        rect(x+2, y+14+bounce, 3, 3, C.pants);
+        rect(x+6, y+12+bounce, 3, 5, C.pants);
+      }
+      // shoes
+      rect(x+1, y+17+bounce, 4, 2, C.shoe);
+      rect(x+6, y+17+bounce, 4, 2, C.shoe);
+      // torso
+      rect(x+2, y+6+bounce, 7, 6, C.shirt);
+      rect(x+3, y+6+bounce, 5, 6, C.shirtDark);
+      // arms swinging
+      if (legSwap) {
+        rect(x, y+7+bounce, 2, 5, C.shirt);
+        rect(x+9, y+9+bounce, 2, 3, C.shirt);
+        px(x, y+12+bounce, C.skin); px(x+1, y+12+bounce, C.skin);
+        px(x+9, y+12+bounce, C.skin); px(x+10, y+12+bounce, C.skin);
+      } else {
+        rect(x, y+9+bounce, 2, 3, C.shirt);
+        rect(x+9, y+7+bounce, 2, 5, C.shirt);
+        px(x, y+12+bounce, C.skin); px(x+1, y+12+bounce, C.skin);
+        px(x+9, y+12+bounce, C.skin); px(x+10, y+12+bounce, C.skin);
+      }
+      // head
+      rect(x+2, y-3+bounce, 7, 8, C.skin);
+      // hair blowing
+      rect(x+2, y-4+bounce, 7, 3, C.hair);
+      rect(x+1, y-3+bounce, 1, 4, C.hair);
+      rect(x+9, y-3+bounce, 2, 3, C.hair);
+      rect(x+3, y-4+bounce, 3, 1, C.hairHi);
+      // face
+      px(x+3, y+1+bounce, '#3D2D1D');
+      px(x+7, y+1+bounce, '#3D2D1D');
+      // big smile
+      px(x+4, y+3+bounce, '#E89070');
+      px(x+5, y+4+bounce, '#E89070');
+      px(x+6, y+4+bounce, '#E89070');
+      px(x+7, y+3+bounce, '#E89070');
+      // soccer ball
+      const ballX = x + 16 + Math.sin(f * 0.5) * 3;
+      const ballY = y + 14 + Math.abs(Math.sin(f * 0.8)) * -4;
+      rect(Math.floor(ballX), Math.floor(ballY), 4, 4, '#F0F0F0');
+      px(Math.floor(ballX)+1, Math.floor(ballY)+1, '#333');
+      px(Math.floor(ballX)+2, Math.floor(ballY)+2, '#333');
+    }
+
+    function drawKidSad(x, y, f) {
+      // sitting on floor, hugging knees
+      const shiver = f % 6 < 3 ? 0 : 0;
+      const headDrop = f % 8 < 4 ? 0 : 1;
+      // legs (knees up)
+      rect(x+2, y+10+shiver, 8, 4, C.pants);
+      rect(x+1, y+14+shiver, 4, 2, C.shoe);
+      rect(x+7, y+14+shiver, 4, 2, C.shoe);
+      // torso
+      rect(x+2, y+4+shiver, 8, 7, C.shirtSad);
+      // arms hugging knees
+      rect(x+1, y+6+shiver, 2, 6, C.shirtSad);
+      rect(x+9, y+6+shiver, 2, 6, C.shirtSad);
+      px(x+1, y+12+shiver, C.skin); px(x+2, y+12+shiver, C.skin);
+      px(x+9, y+12+shiver, C.skin); px(x+10, y+12+shiver, C.skin);
+      // head down
+      rect(x+2, y-4+headDrop, 7, 8, C.skin);
+      rect(x+2, y-5+headDrop, 7, 3, C.hair);
+      rect(x+1, y-4+headDrop, 1, 4, C.hair);
+      rect(x+9, y-4+headDrop, 1, 4, C.hair);
+      // sad face
+      px(x+4, y+headDrop, '#3D2D1D');
+      px(x+7, y+headDrop, '#3D2D1D');
+      // tear
+      if (f % 4 < 2) {
+        px(x+4, y+1+headDrop, '#88C0E8');
+      }
+      // frown
+      px(x+5, y+3+headDrop, '#D08060');
+      px(x+6, y+3+headDrop, '#D08060');
+      // teddy bear next to kid
+      rect(x+14, y+10, 5, 5, '#C8A070');
+      rect(x+15, y+8, 3, 3, '#C8A070');
+      px(x+15, y+9, '#3D2D1D');
+      px(x+17, y+9, '#3D2D1D');
+      rect(x+13, y+11, 2, 2, '#C8A070'); // arm
+      rect(x+19, y+11, 2, 2, '#C8A070'); // arm
+    }
+
+    // ---- Scene render ----
+    function renderFrame() {
+      ctx.clearRect(0, 0, W, H);
+
+      if (currentScene === 'reading') {
+        drawIndoorBg();
+        drawKidReading(72, 42, frame);
+      } else if (currentScene === 'outdoor') {
+        drawOutdoorBg();
+        drawKidOutdoor(76, 56, frame);
+      } else if (currentScene === 'sad') {
+        drawSadBg();
+        drawKidSad(76, 50, frame);
+      }
+
+      frame++;
+    }
+
+    function startAnimation() {
+      if (animId) clearInterval(animId);
+      animId = setInterval(() => {
+        renderFrame();
+      }, 250); // 4 fps for pixel art feel
+      renderFrame();
+    }
+
+    function setScene(scene) {
+      currentScene = scene;
+      frame = 0;
+    }
+
+    startAnimation();
+    return { setScene };
+  })();
+
+  function setPixelScene(scene) {
+    PX.setScene(scene);
+  }
+
+  function switchScene(scene, desc) {
+    setPixelScene(scene);
+    document.getElementById('childActivity').textContent = desc;
+  }
+
+  // ========== Navigation ==========
+  function navigateTo(page) {
+    const panels = ['appContent', 'townContent', 'sandplayContent', 'childHubContent', 'quizContent', 'galleryContent'];
+    const askmeBubble = document.getElementById('askmeBubble');
+    const askmePopup = document.getElementById('askmePopup');
+    const bottomNav = document.getElementById('bottomNav');
+
+    // Stop quiz animations when leaving quiz
+    if (document.getElementById('quizContent').style.display !== 'none' && page !== 'quiz') {
+      StoryQuizPX.stop();
+    }
+
+    panels.forEach(id => document.getElementById(id).style.display = 'none');
+
+    if (page === 'home') {
+      document.getElementById('appContent').style.display = '';
+      askmeBubble.style.display = '';
+      bottomNav.style.display = '';
+      townLottieAnim && townLottieAnim.pause();
+    } else if (page === 'town') {
+      document.getElementById('townContent').style.display = '';
+      askmeBubble.style.display = 'none';
+      askmePopup.classList.remove('show');
+      bottomNav.style.display = 'none';
+      if (townLottieAnim) { townLottieAnim.play(); } else { initTownLottie(); }
+    } else if (page === 'gallery') {
+      document.getElementById('galleryContent').style.display = '';
+      askmeBubble.style.display = 'none';
+      askmePopup.classList.remove('show');
+      bottomNav.style.display = 'none';
+      townLottieAnim && townLottieAnim.pause();
+      renderGallery();
+    } else if (page === 'sandplay') {
+      document.getElementById('sandplayContent').style.display = '';
+      askmeBubble.style.display = 'none';
+      askmePopup.classList.remove('show');
+      bottomNav.style.display = 'none';
+      townLottieAnim && townLottieAnim.pause();
+    } else if (page === 'childHub') {
+      document.getElementById('childHubContent').style.display = '';
+      askmeBubble.style.display = 'none';
+      askmePopup.classList.remove('show');
+      bottomNav.style.display = 'none';
+      townLottieAnim && townLottieAnim.pause();
+    } else if (page === 'quiz') {
+      document.getElementById('quizContent').style.display = '';
+      askmeBubble.style.display = 'none';
+      askmePopup.classList.remove('show');
+      bottomNav.style.display = 'none';
+      townLottieAnim && townLottieAnim.pause();
+    }
+  }
+
+  // ========== Town Lottie Map ==========
+  let townLottieAnim = null;
+
+  function initTownLottie() {
+    if (townLottieAnim) return;
+    if (typeof lottie === 'undefined') { console.error('lottie-web not loaded'); return; }
+    if (typeof MAP_ANIMATION_DATA === 'undefined') { console.error('MAP_ANIMATION_DATA not loaded'); return; }
+    var container = document.getElementById('townLottie');
+    if (!container) { console.error('townLottie container not found'); return; }
+    townLottieAnim = lottie.loadAnimation({
+      container: container,
+      renderer: 'svg',
+      loop: true,
+      autoplay: true,
+      animationData: MAP_ANIMATION_DATA
+    });
+    townLottieAnim.addEventListener('data_failed', function() { console.error('Lottie data_failed'); });
+    townLottieAnim.addEventListener('DOMLoaded', function() { console.log('Lottie DOMLoaded OK'); });
+  }
+
+  // ========== Town Building Click Detection ==========
+  document.querySelectorAll('.building-hotspot').forEach(el => {
+    el.addEventListener('click', () => {
+      const id = el.dataset.building;
+      if (id) openTownModal(id);
+    });
+  });
+
+  const townModalData = {
+    plaza: {
+      icon: '📋', title: '广场 · 今日辩题',
+      html: `
+        <div class="town-placeholder-item">
+          <div class="item-title">今日辩题：孩子犯错时，应该"冷处理"还是"立刻纠正"？</div>
+          <div class="town-vote-bar">
+            <div class="vote-yes" style="width:62%"></div>
+            <div class="vote-no" style="width:38%"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--gray500)">
+            <span>🟢 冷处理 62%</span>
+            <span>🔴 立刻纠正 38%</span>
+          </div>
+          <div class="item-meta">已有 247 位家长参与投票</div>
+        </div>
+        <div class="town-placeholder-item">
+          <div style="font-size:12px;color:var(--gray500)">🗣️ 热门评论</div>
+          <div style="margin-top:6px">
+            <div style="font-size:12px;color:var(--gray700);margin-bottom:4px">"冷处理不是不管，是给孩子和自己都留一个冷静的空间。" —— 小雨妈妈</div>
+            <div style="font-size:12px;color:var(--gray700)">"看情况吧，安全问题必须立刻纠正。" —— 小杰爸爸</div>
+          </div>
+        </div>
+      `
+    },
+    leaderboard: {
+      icon: '🏆', title: '育儿洞察力排行榜',
+      html: `
+        <div class="town-placeholder-item" style="padding:4px 14px">
+          <div class="town-rank-row">
+            <div class="rank-num">🥇</div>
+            <div class="rank-name">小雨妈妈</div>
+            <div class="rank-score">1,280 分</div>
+          </div>
+          <div class="town-rank-row">
+            <div class="rank-num">🥈</div>
+            <div class="rank-name">小杰爸爸</div>
+            <div class="rank-score">965 分</div>
+          </div>
+          <div class="town-rank-row is-me">
+            <div class="rank-num">🥉</div>
+            <div class="rank-name">你 · 小明妈妈</div>
+            <div class="rank-score">285 分</div>
+          </div>
+          <div class="town-rank-row">
+            <div class="rank-num" style="color:var(--gray100)">4</div>
+            <div class="rank-name">小朵妈妈</div>
+            <div class="rank-score">210 分</div>
+          </div>
+        </div>
+        <div class="town-placeholder-item" style="text-align:center;font-size:12px;color:var(--gray500)">
+          每周日结算 · 前三名可获得专属徽章 🏅
+        </div>
+      `
+    },
+    cafe: {
+      icon: '☕', title: '育儿咖啡馆',
+      html: `
+        <div class="town-placeholder-item">
+          <div class="item-title">🔥 孩子说"我恨你"的时候，你怎么回应的？</div>
+          <div style="font-size:12px;color:var(--gray500);margin-top:4px">小雨妈妈 · 128 条回复 · 2小时前</div>
+        </div>
+        <div class="town-placeholder-item">
+          <div class="item-title">分享一个让孩子爱上阅读的小技巧</div>
+          <div style="font-size:12px;color:var(--gray500);margin-top:4px">小杰爸爸 · 86 条回复 · 5小时前</div>
+        </div>
+        <div class="town-placeholder-item">
+          <div class="item-title">二胎家庭如何平衡两个孩子的注意力？</div>
+          <div style="font-size:12px;color:var(--gray500);margin-top:4px">小朵妈妈 · 64 条回复 · 昨天</div>
+        </div>
+        <button class="town-action-btn">✍️ 写新分享</button>
+      `
+    },
+    neighbor: {
+      icon: '🏘️', title: '邻居街区',
+      html: `
+        <div class="town-placeholder-item">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#FFB0B0,#FF8080);display:flex;align-items:center;justify-content:center;font-size:18px">👩</div>
+            <div style="flex:1">
+              <div class="item-title">小雨妈妈</div>
+              <div style="font-size:11px;color:var(--green-dark)">洞察力 1,280 · Lv.5</div>
+            </div>
+          </div>
+          <div class="item-meta">最新动态：刚完成了"孩子不愿分享玩具"挑战，获得 +15 分</div>
+        </div>
+        <div class="town-placeholder-item">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#B0D0FF,#80B0FF);display:flex;align-items:center;justify-content:center;font-size:18px">👨</div>
+            <div style="flex:1">
+              <div class="item-title">小杰爸爸</div>
+              <div style="font-size:11px;color:var(--green-dark)">洞察力 965 · Lv.4</div>
+            </div>
+          </div>
+          <div class="item-meta">最新动态：在咖啡馆发布了"让孩子爱上阅读的小技巧"</div>
+        </div>
+        <div class="town-placeholder-item">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#B0FFB0,#80D080);display:flex;align-items:center;justify-content:center;font-size:18px">👩</div>
+            <div style="flex:1">
+              <div class="item-title">小朵妈妈</div>
+              <div style="font-size:11px;color:var(--green-dark)">洞察力 210 · Lv.2</div>
+            </div>
+          </div>
+          <div class="item-meta">最新动态：连续登录 7 天，获得"坚持之星"徽章</div>
+        </div>
+      `
+    }
+  };
+
+  let currentBuilding = null;
+  function openTownModal(id) {
+    if (currentBuilding === id) {
+      document.getElementById('townInlineDetail').style.display = 'none';
+      document.getElementById('townHint').style.display = '';
+      currentBuilding = null;
+      return;
+    }
+    currentBuilding = id;
+    const data = townModalData[id];
+    if (!data) return;
+    document.getElementById('townInlineContent').innerHTML = `
+      <div class="town-building-header">
+        <div class="building-icon">${data.icon}</div>
+        <h2>${data.title}</h2>
+      </div>
+      ${data.html}
+    `;
+    document.getElementById('townHint').style.display = 'none';
+    var detail = document.getElementById('townInlineDetail');
+    detail.style.display = '';
+    detail.style.animation = 'none';
+    detail.offsetHeight;
+    detail.style.animation = '';
+    detail.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  // ========== Child Dialogue System ==========
+  const idleDialogues = [
+    '妈妈，今天过得好开心呀～',
+    '妈妈，我在画一只大恐龙！',
+    '妈妈，你什么时候回来呀？我想你了。',
+    '妈妈，我今天帮老师擦黑板了！',
+    '妈妈，我好想吃草莓蛋糕……',
+  ];
+
+  // Dialogue state
+  let dialogueLines = [];
+  let dialogueStep = 0;
+  let dialogueTaskIdx = -1;
+
+  function renderChildDialogue() {
+    const textEl = document.getElementById('dialogueText');
+    const hintEl = document.getElementById('dialogueHint');
+    const choiceOverlay = document.getElementById('choiceOverlay');
+    choiceOverlay.classList.remove('show');
+
+    // Find current event page
+    const currentEvent = pages.find(p => p.type === 'current');
+    if (currentEvent && currentEvent.taskIdx !== undefined) {
+      const task = taskData[currentEvent.taskIdx];
+      if (task) {
+        dialogueLines = task.bubbles || [task.desc];
+        dialogueStep = 0;
+        dialogueTaskIdx = currentEvent.taskIdx;
+        document.getElementById('dialogueOverlay').style.display = '';
+        textEl.textContent = dialogueLines[0];
+        hintEl.textContent = dialogueLines.length > 1 ? '▼ 点击继续' : '▼ 查看选项';
+        hintEl.style.display = '';
+        return;
+      }
+    }
+
+    // No current event — hide dialogue
+    dialogueLines = [];
+    dialogueStep = 0;
+    dialogueTaskIdx = -1;
+    document.getElementById('dialogueOverlay').style.display = 'none';
+  }
+
+  function advanceDialogue() {
+    if (dialogueLines.length === 0) return;
+    dialogueStep++;
+    if (dialogueStep < dialogueLines.length) {
+      // Show next line
+      document.getElementById('dialogueText').textContent = dialogueLines[dialogueStep];
+      const hintEl = document.getElementById('dialogueHint');
+      hintEl.textContent = dialogueStep < dialogueLines.length - 1 ? '▼ 点击继续' : '▼ 查看选项';
+    } else {
+      // All lines done — show choices
+      showDialogueChoices();
+    }
+  }
+
+  function showDialogueChoices() {
+    if (dialogueTaskIdx < 0) return;
+    // Hide dialogue box, show choices
+    document.getElementById('dialogueOverlay').style.display = 'none';
+    const task = taskData[dialogueTaskIdx];
+    const overlay = document.getElementById('choiceOverlay');
+    const list = document.getElementById('choiceOverlayList');
+    list.innerHTML = '';
+    task.choices.forEach((c, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'dialogue-choice-btn';
+      btn.textContent = c.text;
+      btn.onclick = () => {
+        overlay.classList.remove('show');
+        document.getElementById('dialogueOverlay').style.display = '';
+        makeChoice(dialogueTaskIdx, i);
+      };
+      list.appendChild(btn);
+    });
+    overlay.classList.add('show');
+  }
+
+  // ========== Storybook Toggle ==========
+  function toggleStorybook() {
+    const wrapper = document.getElementById('bookWrapper');
+    const toggleBtn = document.getElementById('storybookToggle');
+    if (wrapper.style.display === 'none') {
+      wrapper.style.display = 'block';
+      toggleBtn.textContent = '📖 收起小明的绘本';
+    } else {
+      wrapper.style.display = 'none';
+      toggleBtn.textContent = '📖 查看小明的绘本';
+    }
+  }
+
+  // ========== Init ==========
+  renderPage(currentPageIdx);
+  renderChildDialogue();
+
+  // ========== Sandplay (箱庭) ==========
+  const SANDPLAY_ITEMS = {
+    '人物': ['👦','👧','👨','👩','👴','👵','👶','🧑','👸','🤴'],
+    '动物': ['🐕','🐈','🐇','🐦','🐟','🦋','🐢','🐘','🦁','🐻'],
+    '建筑': ['🏠','🏫','🏥','⛪','🏰','🗼','🌉','🏪','🏭','🏗️'],
+    '植物': ['🌳','🌲','🌴','🌵','🌻','🌹','🌿','🍄','🌾','🎋'],
+    '交通': ['🚗','🚌','🚂','✈️','🚢','🚲','🏍️','🚀','🛶','🚁'],
+    '自然': ['⛰️','🌊','☀️','🌙','⭐','🔥','💎','🪨','🌈','❄️']
+  };
+  const SANDPLAY_CATEGORIES = Object.keys(SANDPLAY_ITEMS);
+
+  let sandplayState = {
+    items: [],       // { id, emoji, category, x%, y%, order }
+    nextId: 0,
+    selectedId: null,
+    activeCategory: SANDPLAY_CATEGORIES[0],
+    dragItem: null,
+    dragOffset: { x: 0, y: 0 }
+  };
+
+  // --- Palette rendering ---
+  function renderPaletteTabs() {
+    const container = document.getElementById('paletteTabs');
+    container.innerHTML = SANDPLAY_CATEGORIES.map(cat =>
+      `<button class="palette-tab${cat === sandplayState.activeCategory ? ' palette-active' : ''}" onclick="switchPaletteTab('${cat}')">${cat}</button>`
+    ).join('');
+  }
+
+  function renderPaletteGrid() {
+    const items = SANDPLAY_ITEMS[sandplayState.activeCategory] || [];
+    document.getElementById('paletteGrid').innerHTML = items.map(emoji =>
+      `<div class="palette-item" onclick="addToSandbox('${emoji}','${sandplayState.activeCategory}')">${emoji}</div>`
+    ).join('');
+  }
+
+  function switchPaletteTab(cat) {
+    sandplayState.activeCategory = cat;
+    renderPaletteTabs();
+    renderPaletteGrid();
+  }
+
+  // --- Add item to sandbox ---
+  function addToSandbox(emoji, category) {
+    const id = sandplayState.nextId++;
+    sandplayState.items.push({
+      id, emoji, category,
+      x: 40 + Math.random() * 20,
+      y: 40 + Math.random() * 20,
+      order: sandplayState.items.length
+    });
+    renderSandbox();
+  }
+
+  // --- Render sandbox items ---
+  function renderSandbox() {
+    const area = document.getElementById('sandboxArea');
+    area.innerHTML = sandplayState.items.map(item => `
+      <div class="sandbox-item${item.id === sandplayState.selectedId ? ' sandbox-selected' : ''}"
+           data-id="${item.id}"
+           style="left:${item.x}%;top:${item.y}%"
+           onmousedown="startDrag(event,${item.id})"
+           ontouchstart="startDrag(event,${item.id})">
+        ${item.emoji}
+        <button class="sandbox-delete-btn" onclick="event.stopPropagation();removeSandboxItem(${item.id})">✕</button>
+      </div>
+    `).join('');
+    area.classList.toggle('sandbox-has-items', sandplayState.items.length > 0);
+  }
+
+  function removeSandboxItem(id) {
+    sandplayState.items = sandplayState.items.filter(i => i.id !== id);
+    sandplayState.selectedId = null;
+    renderSandbox();
+  }
+
+  // --- Drag system ---
+  function startDrag(e, id) {
+    e.preventDefault();
+    const area = document.getElementById('sandboxArea');
+    const rect = area.getBoundingClientRect();
+    const pt = e.touches ? e.touches[0] : e;
+
+    sandplayState.selectedId = id;
+    sandplayState.dragItem = id;
+
+    const item = sandplayState.items.find(i => i.id === id);
+    sandplayState.dragOffset.x = pt.clientX - (item.x / 100 * rect.width);
+    sandplayState.dragOffset.y = pt.clientY - (item.y / 100 * rect.height);
+
+    renderSandbox();
+    const el = area.querySelector(`[data-id="${id}"]`);
+    if (el) el.classList.add('sandbox-dragging');
+
+    const onMove = (ev) => {
+      const p = ev.touches ? ev.touches[0] : ev;
+      const nx = ((p.clientX - sandplayState.dragOffset.x) / rect.width) * 100;
+      const ny = ((p.clientY - sandplayState.dragOffset.y) / rect.height) * 100;
+      item.x = Math.max(5, Math.min(95, nx));
+      item.y = Math.max(5, Math.min(95, ny));
+      const el2 = area.querySelector(`[data-id="${id}"]`);
+      if (el2) { el2.style.left = item.x + '%'; el2.style.top = item.y + '%'; }
+    };
+    const onEnd = () => {
+      sandplayState.dragItem = null;
+      const el3 = area.querySelector(`[data-id="${id}"]`);
+      if (el3) el3.classList.remove('sandbox-dragging');
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseup', onEnd);
+      document.removeEventListener('touchmove', onMove);
+      document.removeEventListener('touchend', onEnd);
+    };
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onEnd);
+    document.addEventListener('touchmove', onMove, { passive: false });
+    document.addEventListener('touchend', onEnd);
+  }
+
+  // --- Clear & Done ---
+  function sandplayClear() {
+    sandplayState.items = [];
+    sandplayState.selectedId = null;
+    sandplayState.nextId = 0;
+    renderSandbox();
+  }
+
+  let savedSandplays = [];
+  let latestSandplayReport = null;
+
+  function sandplayDone() {
+    if (sandplayState.items.length < 2) { alert('请至少添加 2 个物件再完成哦～'); return; }
+    const work = { id: Date.now(), items: JSON.parse(JSON.stringify(sandplayState.items)), createdAt: new Date(), emojis: sandplayState.items.map(i => i.emoji) };
+    work.report = analyzeSandplay(sandplayState.items);
+    savedSandplays.unshift(work);
+    latestSandplayReport = work.report;
+    const backdrop = document.createElement('div'); backdrop.className = 'sandplay-success-backdrop';
+    const toast = document.createElement('div'); toast.className = 'sandplay-success-toast';
+    toast.innerHTML = '<div class="toast-emoji">🎉</div><div class="toast-text">太棒了！<br>你的作品已经放进展览馆啦！</div>';
+    document.body.appendChild(backdrop); document.body.appendChild(toast);
+    setTimeout(() => { backdrop.remove(); toast.remove(); sandplayClear(); navigateTo('gallery'); }, 1800);
+  }
+
+  function sandplayReset() {
+    sandplayClear();
+    document.getElementById('reportContainer').classList.remove('report-visible');
+    document.getElementById('reportAskme').classList.remove('show');
+    document.getElementById('sandplayActions').style.display = '';
+    document.getElementById('paletteTabs').style.display = '';
+    document.getElementById('paletteGrid').style.display = '';
+  }
+
+  function renderGallery() {
+    const c = document.getElementById('galleryList');
+    if (savedSandplays.length === 0) { c.innerHTML = '<div class="gallery-empty"><div class="empty-icon">🖼️</div>还没有作品哦～<br>快去创建第一个吧！</div>'; return; }
+    c.innerHTML = '<div class="gallery-grid">' + savedSandplays.map(function(work, idx) {
+      var pe = work.emojis.slice(0, 8).join('');
+      var d = work.createdAt;
+      var ts = (d.getMonth()+1) + '月' + d.getDate() + '日 ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+      return '<div class="gallery-card" onclick="viewGalleryWork(' + idx + ')"><div class="gallery-card-emoji-row">' + pe + '</div><div class="gallery-card-info"><span class="gallery-card-count">' + work.items.length + ' 个物件</span><span>' + ts + '</span></div></div>';
+    }).join('') + '</div>';
+  }
+
+  function viewGalleryWork(idx) {
+    var work = savedSandplays[idx]; if (!work) return;
+    var overlay = document.createElement('div'); overlay.className = 'gallery-viewer-overlay';
+    var ih = work.items.map(function(item) { return '<span class="sandbox-item" style="left:' + item.x + '%;top:' + item.y + '%">' + item.emoji + '</span>'; }).join('');
+    overlay.innerHTML = '<div class="gallery-viewer-box">' + ih + '</div><div class="gallery-viewer-actions"><button class="gallery-viewer-close" onclick="this.closest(\'.gallery-viewer-overlay\').remove()">关闭</button><button class="gallery-viewer-new" onclick="this.closest(\'.gallery-viewer-overlay\').remove(); navigateTo(\'sandplay\'); setTimeout(function(){ showReport(savedSandplays[' + idx + '].report, savedSandplays[' + idx + '].items); }, 100)">查看报告 📊</button></div>';
+    document.body.appendChild(overlay);
+  }
+
+  function showSandplayReportNotif() {
+    notifClickAction = 'sandplayReport';
+    document.getElementById('notifAvatar').textContent = '🏖️';
+    document.getElementById('notifAppName').textContent = '谷积 · 箱庭报告';
+    document.getElementById('notifBody').textContent = '小明刚完成了一个新的沙盘作品，点击查看 AI 分析报告';
+    document.getElementById('notifOverlay').classList.add('show');
+  }
+
+  // --- AI Analysis ---
+  function analyzeSandplay(items) {
+    const total = items.length;
+
+    // Spatial analysis
+    const avgX = items.reduce((s, i) => s + i.x, 0) / total;
+    const avgY = items.reduce((s, i) => s + i.y, 0) / total;
+    const centerDist = items.map(i => Math.sqrt((i.x - 50) ** 2 + (i.y - 50) ** 2));
+    const avgCenterDist = centerDist.reduce((a, b) => a + b, 0) / total;
+    const spread = Math.sqrt(items.reduce((s, i) => s + (i.x - avgX) ** 2 + (i.y - avgY) ** 2, 0) / total);
+
+    let horizontalNote = avgX < 40 ? '物件偏向左侧，可能更关注内心世界和过去的体验' :
+                         avgX > 60 ? '物件偏向右侧，可能更关注外部世界和未来的期待' :
+                         '物件在左右方向上分布较为均衡';
+    let verticalNote = avgY < 40 ? '物件偏向上方，可能更注重精神和想象的世界' :
+                       avgY > 60 ? '物件偏向下方，可能更关注现实和物质层面' :
+                       '物件在上下方向上分布较为均衡';
+    let centerNote = avgCenterDist < 20 ? '物件集中在沙盘中央，显示出较强的自我关注' :
+                     '物件分布较为开放';
+    let spreadNote = spread < 15 ? '整体排列紧凑，可能倾向于安全感和秩序' :
+                     spread > 30 ? '整体排列分散，显示出探索和自由的倾向' :
+                     '整体排列适中';
+
+    // Category analysis
+    const catCount = {};
+    items.forEach(i => { catCount[i.category] = (catCount[i.category] || 0) + 1; });
+    const catSummary = Object.entries(catCount)
+      .sort((a, b) => b[1] - a[1])
+      .map(([cat, n]) => `${cat} ${n}个 (${Math.round(n / total * 100)}%)`);
+
+    // Theme detection
+    const themes = [];
+    const cats = new Set(items.map(i => i.category));
+    const emojis = new Set(items.map(i => i.emoji));
+
+    if (catCount['人物'] >= 2)
+      themes.push({ name: '家庭与归属', desc: '多个人物角色的出现，可能反映了对家庭关系和社会联结的思考' });
+    if (cats.has('交通') || emojis.has('🚀') || emojis.has('✈️'))
+      themes.push({ name: '探索与冒险', desc: '交通工具的选择暗示着对远方和新体验的向往' });
+    if ((catCount['植物'] || 0) + (catCount['动物'] || 0) >= 3)
+      themes.push({ name: '自然与生命', desc: '大量自然元素体现了对生命力和自然世界的亲近' });
+    if (emojis.has('🏰') || emojis.has('👸') || emojis.has('🤴') || emojis.has('🦁'))
+      themes.push({ name: '奇幻与力量', desc: '奇幻元素的选择可能代表着对力量和掌控感的想象' });
+    if (catCount['建筑'] >= 2)
+      themes.push({ name: '秩序与建设', desc: '多个建筑物的出现显示出对结构和稳定的关注' });
+    if (emojis.has('🔥') || emojis.has('⛰️') || emojis.has('🌊'))
+      themes.push({ name: '力量与挑战', desc: '强大的自然力量元素可能反映了对挑战和内在力量的感知' });
+
+    if (themes.length === 0)
+      themes.push({ name: '自由表达', desc: '多样化的物件选择体现了丰富的想象力和自由的表达方式' });
+
+    return {
+      total,
+      spatial: { horizontalNote, verticalNote, centerNote, spreadNote },
+      catSummary,
+      themes
+    };
+  }
+
+  function showReport(report, items) {
+    if (items) {
+      sandplayState.items = JSON.parse(JSON.stringify(items));
+      renderSandbox();
+    }
+    document.getElementById('sandplayActions').style.display = 'none';
+    document.getElementById('paletteTabs').style.display = 'none';
+    document.getElementById('paletteGrid').style.display = 'none';
+
+    const themesHtml = report.themes.map(t =>
+      `<li><strong>${t.name}</strong>：${t.desc}</li>`
+    ).join('');
+
+    document.getElementById('reportCards').innerHTML = `
+      <div class="report-card">
+        <h3>📊 概览</h3>
+        <p>本次沙盘共摆放了 <strong>${report.total}</strong> 个物件。</p>
+        <ul>${report.catSummary.map(s => `<li>${s}</li>`).join('')}</ul>
+      </div>
+      <div class="report-card">
+        <h3>🔍 主题发现</h3>
+        <ul>${themesHtml}</ul>
+      </div>
+      <div class="report-card">
+        <h3>🧭 空间分析</h3>
+        <ul>
+          <li>${report.spatial.horizontalNote}</li>
+          <li>${report.spatial.verticalNote}</li>
+          <li>${report.spatial.centerNote}</li>
+          <li>${report.spatial.spreadNote}</li>
+        </ul>
+      </div>
+    `;
+    document.getElementById('reportDisclaimer').textContent =
+      '⚠️ 以上分析基于简化的规则算法，仅供参考和趣味体验。如需专业心理评估，请咨询持证心理咨询师。';
+
+    document.getElementById('reportContainer').classList.add('report-visible');
+
+    // Setup report AskMe
+    var askmeEl = document.getElementById('reportAskme');
+    askmeEl.classList.remove('show');
+    currentReportForChat = report;
+
+    // Generate message based on report
+    var mainTheme = report.themes[0];
+    var askmeText = '小明这次的作品呈现出「' + mainTheme.name + '」的主题倾向——' + mainTheme.desc + ' 想深入聊聊这意味着什么吗？';
+    document.getElementById('reportAskmeText').textContent = askmeText;
+
+    // Scroll detection
+    var container = document.getElementById('sandplayContent');
+    if (container._reportScrollHandler) container.removeEventListener('scroll', container._reportScrollHandler);
+    container._reportScrollHandler = function() {
+      var scrollBottom = container.scrollTop + container.clientHeight;
+      var threshold = container.scrollHeight - 80;
+      if (scrollBottom >= threshold) {
+        askmeEl.classList.add('show');
+        container.removeEventListener('scroll', container._reportScrollHandler);
+      }
+    };
+    container.addEventListener('scroll', container._reportScrollHandler);
+  }
+
+  var currentReportForChat = null;
+
+  function openReportChat() {
+    if (!currentReportForChat) return;
+    var r = currentReportForChat;
+    var mainTheme = r.themes[0];
+    var reportChatFlow = [
+      {
+        ai: '小明这次在沙盘中放置了 ' + r.total + ' 个物件，主要主题是「' + mainTheme.name + '」。\n\n' + mainTheme.desc + '\n\n这在 5 岁孩子中是比较常见的表达方式。你想了解哪方面？',
+        tag: '基于沙盘分析报告',
+        suggestions: [
+          '这个主题说明孩子什么心理状态？',
+          '我平时该怎么回应他这方面的表达？',
+          '需要关注或担心什么吗？',
+        ]
+      },
+      {
+        responses: [
+          {
+            ai: '「' + mainTheme.name + '」主题在这个年龄段的孩子中很常见，通常反映了孩子正在积极地探索和理解周围的世界。\n\n从空间布局来看，' + r.spatial.horizontalNote.toLowerCase() + '。' + r.spatial.spreadNote.toLowerCase() + '。\n\n总体来说，这是一个很健康的表达，说明小明的内心世界是丰富且活跃的。',
+            tag: '基于发展心理学',
+            suggestions: [
+              '那我该怎么鼓励他继续表达？',
+              '明白了，谢谢！',
+            ]
+          },
+          {
+            ai: '很好的问题！当孩子在日常中表现出对「' + mainTheme.name + '」相关事物的兴趣时，你可以：\n\n1. 主动和他聊聊他的作品，问他"这里面你最喜欢哪个？"\n2. 不要急于评价对错，而是多用"我注意到你放了……"这样的观察式回应\n3. 可以用相关的绘本或游戏来延伸话题\n\n这些方式能让孩子感受到被理解和支持。',
+            tag: '实用育儿建议',
+            suggestions: [
+              '有推荐的相关绘本吗？',
+              '好的，我会试试！',
+            ]
+          },
+          {
+            ai: '从这次沙盘来看，没有需要特别担心的地方。\n\n小明的物件选择多样（' + r.catSummary.join('、') + '），空间分布也比较合理，说明他的心理状态总体是平衡的。\n\n不过，箱庭分析是一个持续观察的过程。如果你发现孩子连续多次的作品都出现非常相似的、特别压抑的主题，可以考虑咨询专业人士。',
+            tag: '专业参考建议',
+            suggestions: [
+              '什么样的表现需要我特别留意？',
+              '好的，我放心了！',
+            ]
+          }
+        ]
+      }
+    ];
+    activeChatFlow = reportChatFlow;
+    startChatWithFlow(activeChatFlow);
+  }
+
+  // Init sandplay palette
+  renderPaletteTabs();
+  renderPaletteGrid();
+
+  // ========== Quiz Questions ==========
+  const QUIZ_QUESTIONS = [
+    {
+      type: '类比推理',
+      question: '人住在房子里，鸟住在哪里？',
+      visual: '🧑→🏠 / 🐦→❓',
+      visualEmojis: ['🧑','→','🏠','','🐦','→','❓'],
+      options: [
+        { id: 'a', emoji: '🌳', text: '鸟巢（树上）' },
+        { id: 'b', emoji: '🏠', text: '房子' },
+        { id: 'c', emoji: '🚗', text: '汽车' },
+        { id: 'd', emoji: '🏊', text: '游泳池' }
+      ],
+      answer: 'a',
+      story: {
+        scenes: [
+          {
+            bg: 'outdoor',
+            actors: [{ type: 'person', startX: 10, endX: 62, y: 52, action: 'walk' }],
+            props: [{ type: 'house', x: 70, y: 34 }],
+            dialogue: { speaker: '小人', text: '这里是我的家！' },
+            walkFrames: 12
+          },
+          {
+            bg: 'outdoor',
+            props: [
+              { type: 'tree', x: 20, y: 28, optionId: 'a', label: '树' },
+              { type: 'house', x: 70, y: 34, optionId: 'b', label: '房子' },
+              { type: 'car', x: 110, y: 58, optionId: 'c', label: '汽车' },
+              { type: 'pool', x: 140, y: 56, optionId: 'd', label: '泳池' }
+            ],
+            actors: [{ type: 'bird', x: 84, y: 20, action: 'idle' }],
+            dialogue: { speaker: '小鸟', text: '我的家是哪里呢？点一点告诉我吧！' }
+          }
+        ],
+        flyActor: 'bird',
+        targets: { a: {x:25,y:30}, b: {x:78,y:40}, c: {x:115,y:56}, d: {x:145,y:54} },
+        correctDialogue: { speaker: '小鸟', text: '对，这里就是我的家！' },
+        wrongDialogue: { speaker: '小鸟', text: '这不是我的家...' }
+      }
+    }
+  ];
+
+  // ========== TTS ==========
+  function speakText(text) {
+    if (!window.speechSynthesis) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'zh-CN';
+    u.rate = 0.85;
+    u.pitch = 1.1;
+    speechSynthesis.speak(u);
+  }
+
+  // ========== Story Quiz Pixel Animation System ==========
+  const StoryQuizPX = (function() {
+    let ctx, timer, frame = 0;
+    let state = 'idle'; // idle | scene | walkAnim | birdEnter | choosing | flying | result
+    let sceneIndex = 0, story = null;
+    let onOptionsReady = null, onAnimDone = null;
+    let birdPos = {x:0, y:0}, flyTarget = null, flyStart = null, flyFrame = 0;
+    let isCorrect = false;
+    let walkFrame = 0, walkTotal = 0;
+    let dialogueShown = false;
+    let resultFrame = 0;
+    let choosingScene = null; // cached last scene for choosing/flying/result states
+    let propHitboxes = []; // {id, x, y, w, h} for canvas click detection
+    let birdEnterFrame = 0, birdEnterTotal = 12;
+    let birdEnterStart = {x: 0, y: 0}, birdEnterTarget = {x: 0, y: 0};
+
+    const W = 168, H = 90;
+
+    function px(x,y,c) { ctx.fillStyle=c; ctx.fillRect(x,y,1,1); }
+    function rect(x,y,w,h,c) { ctx.fillStyle=c; ctx.fillRect(x,y,w,h); }
+
+    // === Sprite drawing ===
+    function drawOutdoorBg() {
+      rect(0, 0, W, 55, '#87CEEB');
+      rect(20, 10, 12, 4, '#fff'); rect(18, 12, 16, 3, '#fff');
+      rect(90, 8, 10, 3, '#fff'); rect(88, 10, 14, 3, '#fff');
+      rect(140, 14, 8, 3, '#fff'); rect(138, 16, 12, 2, '#fff');
+      rect(148, 5, 6, 6, '#EEC060'); rect(147, 6, 8, 4, '#EEC060');
+      rect(0, 55, W, 35, '#7BB342');
+      for (var i = 0; i < W; i += 6) {
+        rect(i, 54, 2, 2, '#9CCC64');
+        rect(i+3, 55, 1, 1, '#6AA32E');
+      }
+    }
+
+    function drawPerson(x, y, f, walking) {
+      rect(x, y-8, 4, 4, '#FFD5B8');
+      rect(x, y-9, 4, 2, '#5D4037');
+      px(x-1, y-8, '#5D4037'); px(x+4, y-8, '#5D4037');
+      px(x+1, y-6, '#272737'); px(x+2, y-6, '#272737');
+      rect(x, y-4, 4, 4, '#51BEBF');
+      if (walking) {
+        var armOff = f % 2 === 0 ? -1 : 1;
+        rect(x-1, y-3+armOff, 1, 3, '#FFD5B8');
+        rect(x+4, y-3-armOff, 1, 3, '#FFD5B8');
+      } else {
+        rect(x-1, y-3, 1, 3, '#FFD5B8');
+        rect(x+4, y-3, 1, 3, '#FFD5B8');
+      }
+      var legOff = walking ? (f % 2 === 0 ? 1 : 0) : 0;
+      rect(x, y, 2, 3, '#3D7B7C');
+      rect(x+2, y+legOff, 2, 3, '#3D7B7C');
+    }
+
+    function drawHouse(x, y) {
+      for (var i = 0; i < 8; i++) { var rowW = (i+1)*2; rect(x+8-(i+1), y-8+i, rowW, 1, '#C62828'); }
+      rect(x, y, 16, 14, '#FFECB3');
+      rect(x+6, y+6, 4, 8, '#795548');
+      px(x+9, y+10, '#EEC060');
+      rect(x+2, y+3, 3, 3, '#81D4FA');
+      rect(x+11, y+3, 3, 3, '#81D4FA');
+      px(x+3, y+3, '#5D4037'); px(x+3, y+5, '#5D4037');
+      px(x+12, y+3, '#5D4037'); px(x+12, y+5, '#5D4037');
+    }
+
+    function drawBird(x, y, f, st) {
+      rect(x, y, 4, 3, '#FFA726');
+      rect(x+3, y-1, 3, 3, '#FFA726');
+      px(x+4, y-1, '#272737');
+      px(x+6, y, '#EC4C37'); px(x+6, y+1, '#EC4C37');
+      px(x-1, y, '#E65100'); px(x-1, y+1, '#E65100');
+      if (st === 'idle') {
+        rect(x+1, y+3, 2, 1, '#E65100');
+      } else if (st === 'fly') {
+        var wingOff = f % 2 === 0 ? -2 : 1;
+        rect(x, y+wingOff, 3, 1, '#E65100');
+      } else if (st === 'happy') {
+        var bounce = f % 2 === 0 ? -1 : 0;
+        rect(x, y-2+bounce, 3, 1, '#E65100');
+        if (f % 3 === 0) px(x-2, y-3, '#EEC060');
+        if (f % 3 === 1) px(x+7, y-2, '#EEC060');
+        if (f % 3 === 2) { px(x-1, y+4, '#EEC060'); px(x+6, y-3, '#EEC060'); }
+        px(x+8, y-3-(f%2), '#EEC060');
+      } else if (st === 'sad') {
+        rect(x+1, y+3, 2, 2, '#E65100');
+        if (f % 2 === 0) { px(x+6, y-2, '#81D4FA'); px(x+6, y-3, '#81D4FA'); }
+      }
+    }
+
+    function drawTree(x, y) {
+      rect(x+3, y+8, 3, 8, '#795548');
+      rect(x, y, 9, 8, '#4CAF50');
+      rect(x-1, y+1, 11, 6, '#4CAF50');
+      px(x+1, y+1, '#66BB6A'); px(x+5, y+2, '#66BB6A');
+      px(x+7, y+4, '#388E3C'); px(x+2, y+5, '#388E3C');
+      rect(x+1, y+6, 5, 2, '#795548');
+      rect(x+2, y+5, 3, 1, '#8D6E63');
+    }
+
+    function drawCarSmall(x, y) {
+      rect(x, y, 14, 5, '#E53935');
+      rect(x+3, y-4, 8, 4, '#E53935');
+      rect(x+4, y-3, 3, 3, '#81D4FA');
+      rect(x+8, y-3, 3, 3, '#81D4FA');
+      rect(x+1, y+5, 3, 3, '#333');
+      rect(x+10, y+5, 3, 3, '#333');
+      px(x+2, y+6, '#999'); px(x+11, y+6, '#999');
+      px(x+13, y+1, '#EEC060');
+    }
+
+    function drawPool(x, y, f) {
+      rect(x, y, 16, 10, '#B0BEC5');
+      rect(x+1, y+1, 14, 8, '#29B6F6');
+      var wOff = f % 3;
+      for (var i = 0; i < 12; i += 3) {
+        px(x+2+i+wOff, y+3, '#81D4FA');
+        px(x+1+i+((wOff+1)%3), y+6, '#81D4FA');
+      }
+    }
+
+    function drawProp(p, f) {
+      if (p.type === 'house') drawHouse(p.x, p.y);
+      else if (p.type === 'tree') drawTree(p.x, p.y);
+      else if (p.type === 'car') drawCarSmall(p.x, p.y);
+      else if (p.type === 'pool') drawPool(p.x, p.y, f);
+    }
+
+    function drawActor(a, f) {
+      if (a.type === 'person') {
+        if (a.action === 'walk' && state === 'walkAnim') {
+          var t = Math.min(walkFrame / walkTotal, 1);
+          var curX = a.startX + (a.endX - a.startX) * t;
+          drawPerson(curX, a.y, walkFrame, true);
+        } else if (a.action === 'walk') {
+          drawPerson(a.endX, a.y, 0, false);
+        } else {
+          drawPerson(a.x || a.startX, a.y, f, false);
+        }
+      } else if (a.type === 'bird') {
+        birdPos = { x: a.x, y: a.y };
+        drawBird(a.x, a.y, f, a.action || 'idle');
+      }
+    }
+
+    // === Prop size lookup for hitboxes ===
+    function getPropSize(type) {
+      if (type === 'house') return { w: 16, h: 22 }; // includes roof
+      if (type === 'tree') return { w: 11, h: 16 };
+      if (type === 'car') return { w: 14, h: 12 }; // includes roof+wheels
+      if (type === 'pool') return { w: 16, h: 10 };
+      return { w: 10, h: 10 };
+    }
+    function getPropHitbox(p) {
+      var s = getPropSize(p.type);
+      if (p.type === 'house') return { x: p.x-1, y: p.y-8, w: s.w+2, h: s.h+2 };
+      if (p.type === 'tree') return { x: p.x-2, y: p.y-1, w: s.w+2, h: s.h+2 };
+      if (p.type === 'car') return { x: p.x-1, y: p.y-5, w: s.w+2, h: s.h+2 };
+      if (p.type === 'pool') return { x: p.x-1, y: p.y-1, w: s.w+2, h: s.h+2 };
+      return { x: p.x, y: p.y, w: s.w, h: s.h };
+    }
+
+    // === Draw highlight around prop in choosing state ===
+    function drawPropHighlight(p, f) {
+      var hb = getPropHitbox(p);
+      // pulsing border
+      var alpha = 0.4 + 0.3 * Math.sin(f * 0.8);
+      ctx.strokeStyle = 'rgba(255,255,255,' + alpha + ')';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(hb.x - 1, hb.y - 1, hb.w + 2, hb.h + 2);
+    }
+
+    // === HTML label overlays for prop names ===
+    var labelEls = [];
+    function showPropLabels(scene) {
+      removePropLabels();
+      var canvas = ctx.canvas;
+      var wrapper = canvas.parentElement;
+      if (!wrapper || !scene || !scene.props) return;
+      // Calculate object-fit: contain offset within wrapper
+      var rect = canvas.getBoundingClientRect();
+      var wrapRect = wrapper.getBoundingClientRect();
+      var canvasRatio = W / H;
+      var elemRatio = rect.width / rect.height;
+      var contentW, contentH, offsetX, offsetY;
+      if (elemRatio > canvasRatio) {
+        contentH = rect.height;
+        contentW = rect.height * canvasRatio;
+        offsetX = (rect.width - contentW) / 2;
+        offsetY = 0;
+      } else {
+        contentW = rect.width;
+        contentH = rect.width / canvasRatio;
+        offsetX = 0;
+        offsetY = (rect.height - contentH) / 2;
+      }
+      // Convert canvas-relative offsets to wrapper-relative
+      var canvasLeft = rect.left - wrapRect.left;
+      var canvasTop = rect.top - wrapRect.top;
+      scene.props.forEach(function(p) {
+        if (!p.label) return;
+        var hb = getPropHitbox(p);
+        var el = document.createElement('div');
+        el.className = 'quiz-prop-label';
+        var px = canvasLeft + offsetX + (hb.x + hb.w / 2) / W * contentW;
+        var py = canvasTop + offsetY + (hb.y + hb.h + 2) / H * contentH;
+        el.style.left = px + 'px';
+        el.style.top = py + 'px';
+        el.textContent = p.label;
+        wrapper.appendChild(el);
+        labelEls.push(el);
+      });
+    }
+    function removePropLabels() {
+      labelEls.forEach(function(el) { if (el.parentElement) el.parentElement.removeChild(el); });
+      labelEls = [];
+    }
+
+    // === Scene rendering ===
+    function renderScene() {
+      var scene = (state === 'choosing') ? choosingScene : story.scenes[sceneIndex];
+      if (!scene) return;
+      drawOutdoorBg();
+      if (scene.props) scene.props.forEach(function(p) { drawProp(p, frame); });
+      if (scene.actors) scene.actors.forEach(function(a) { drawActor(a, frame); });
+      // In choosing state, highlight clickable props
+      if (state === 'choosing' && scene.props) {
+        scene.props.forEach(function(p) { drawPropHighlight(p, frame); });
+      }
+    }
+
+    function renderBgScene() {
+      // Render the choosing scene as background (for flying/result)
+      var scene = choosingScene;
+      if (!scene) return;
+      drawOutdoorBg();
+      if (scene.props) scene.props.forEach(function(p) { drawProp(p, frame); });
+    }
+
+    function renderFlying() {
+      renderBgScene();
+      var t = Math.min(flyFrame / 12, 1);
+      var ease = t < 0.5 ? 2*t*t : 1 - Math.pow(-2*t+2, 2) / 2;
+      birdPos.x = flyStart.x + (flyTarget.x - flyStart.x) * ease;
+      birdPos.y = flyStart.y + (flyTarget.y - flyStart.y) * ease;
+      drawBird(birdPos.x, birdPos.y, frame, 'fly');
+      flyFrame++;
+      if (flyFrame >= 12) { state = 'result'; resultFrame = 0; }
+    }
+
+    function renderResult() {
+      renderBgScene();
+      drawBird(birdPos.x, birdPos.y, frame, isCorrect ? 'happy' : 'sad');
+      resultFrame++;
+      if (resultFrame > 8 && onAnimDone) {
+        var cb = onAnimDone; onAnimDone = null; cb();
+      }
+    }
+
+    function renderBirdEnter() {
+      var scene = choosingScene;
+      if (!scene) return;
+      drawOutdoorBg();
+      if (scene.props) scene.props.forEach(function(p) { drawProp(p, frame); });
+      // Draw non-bird actors normally
+      if (scene.actors) scene.actors.forEach(function(a) {
+        if (a.type !== 'bird') drawActor(a, frame);
+      });
+      // Animate bird flying in
+      var t = Math.min(birdEnterFrame / birdEnterTotal, 1);
+      var ease = 1 - Math.pow(1 - t, 3); // easeOutCubic
+      var bx = birdEnterStart.x + (birdEnterTarget.x - birdEnterStart.x) * ease;
+      var by = birdEnterStart.y + (birdEnterTarget.y - birdEnterStart.y) * ease;
+      drawBird(bx, by, frame, 'fly');
+      birdEnterFrame++;
+      if (birdEnterFrame >= birdEnterTotal) {
+        state = 'choosing';
+        showPropLabels(scene);
+        if (onOptionsReady) onOptionsReady();
+        showDialogue(scene.dialogue);
+      }
+    }
+
+    // === Main render loop ===
+    function render() {
+      if (!ctx) return;
+      ctx.clearRect(0, 0, W, H);
+
+      if (state === 'walkAnim') {
+        renderScene();
+        walkFrame++;
+        if (walkFrame >= walkTotal) {
+          state = 'scene'; dialogueShown = true;
+          showDialogue(story.scenes[sceneIndex].dialogue);
+        }
+      } else if (state === 'birdEnter') {
+        renderBirdEnter();
+      } else if (state === 'scene' || state === 'choosing') {
+        renderScene();
+      } else if (state === 'flying') {
+        renderFlying();
+      } else if (state === 'result') {
+        renderResult();
+      }
+      frame++;
+    }
+
+    function showDialogue(dlg) {
+      if (!dlg) return;
+      var wrapper = document.querySelector('.quiz-story-wrapper');
+      if (!wrapper) return;
+      var existing = wrapper.querySelector('.quiz-story-dialogue');
+      if (existing) existing.remove();
+      var div = document.createElement('div');
+      div.className = 'quiz-story-dialogue';
+      div.innerHTML = '<div class="quiz-story-speaker">' + dlg.speaker + '</div>' +
+        '<div class="quiz-story-text">' + dlg.text + '</div>' +
+        '<div class="quiz-story-hint">点击继续 ▼</div>';
+      wrapper.appendChild(div);
+      speakText(dlg.text);
+    }
+
+    function hideDialogue() {
+      var wrapper = document.querySelector('.quiz-story-wrapper');
+      if (!wrapper) return;
+      var existing = wrapper.querySelector('.quiz-story-dialogue');
+      if (existing) existing.remove();
+    }
+
+    function showResultDialogue(dlg) {
+      if (!dlg) return;
+      var wrapper = document.querySelector('.quiz-story-wrapper');
+      if (!wrapper) return;
+      var existing = wrapper.querySelector('.quiz-story-dialogue');
+      if (existing) existing.remove();
+      var div = document.createElement('div');
+      div.className = 'quiz-story-dialogue';
+      div.innerHTML = '<div class="quiz-story-speaker">' + dlg.speaker + '</div>' +
+        '<div class="quiz-story-text">' + dlg.text + '</div>';
+      wrapper.appendChild(div);
+      speakText(dlg.text);
+    }
+
+    return {
+      init: function(canvasEl) { ctx = canvasEl.getContext('2d'); },
+      playStory: function(qIndex, onReady) {
+        story = QUIZ_QUESTIONS[qIndex].story;
+        if (!story) { onReady(); return; }
+        sceneIndex = 0; frame = 0; dialogueShown = false;
+        onOptionsReady = onReady;
+        var scene0 = story.scenes[0];
+        var hasWalk = scene0.actors && scene0.actors.some(function(a) { return a.action === 'walk'; });
+        if (hasWalk) {
+          state = 'walkAnim'; walkFrame = 0; walkTotal = scene0.walkFrames || 12;
+        } else {
+          state = 'scene'; dialogueShown = true;
+          setTimeout(function() { showDialogue(scene0.dialogue); }, 300);
+        }
+        this._startTimer();
+      },
+      advanceScene: function() {
+        if (state === 'walkAnim') return;
+        if (state !== 'scene') return;
+        hideDialogue();
+        sceneIndex++;
+        if (sceneIndex >= story.scenes.length - 1) {
+          // Cache the last scene for rendering in choosing state
+          choosingScene = story.scenes[story.scenes.length - 1];
+          // Build hitboxes from props that map to option ids
+          propHitboxes = [];
+          if (choosingScene.props) {
+            choosingScene.props.forEach(function(p) {
+              if (p.optionId) {
+                var hb = getPropHitbox(p);
+                propHitboxes.push({ id: p.optionId, x: hb.x, y: hb.y, w: hb.w, h: hb.h });
+              }
+            });
+          }
+          // Check if scene has a bird actor — if so, animate it flying in
+          var birdActor = choosingScene.actors && choosingScene.actors.find(function(a) { return a.type === 'bird'; });
+          if (birdActor) {
+            birdEnterStart = { x: W + 10, y: -10 };
+            birdEnterTarget = { x: birdActor.x, y: birdActor.y };
+            birdEnterFrame = 0;
+            state = 'birdEnter';
+          } else {
+            state = 'choosing';
+            showPropLabels(choosingScene);
+            if (onOptionsReady) onOptionsReady();
+          }
+        } else {
+          frame = 0; dialogueShown = true;
+          setTimeout(function() { showDialogue(story.scenes[sceneIndex].dialogue); }, 300);
+        }
+      },
+      handleCanvasClick: function(canvasX, canvasY) {
+        if (state !== 'choosing') return null;
+        // Convert CSS coords to canvas pixel coords, accounting for object-fit: contain
+        var canvas = ctx.canvas;
+        var rect = canvas.getBoundingClientRect();
+        var canvasRatio = W / H;
+        var elemRatio = rect.width / rect.height;
+        var contentW, contentH, offsetX, offsetY;
+        if (elemRatio > canvasRatio) {
+          contentH = rect.height;
+          contentW = rect.height * canvasRatio;
+          offsetX = (rect.width - contentW) / 2;
+          offsetY = 0;
+        } else {
+          contentW = rect.width;
+          contentH = rect.width / canvasRatio;
+          offsetX = 0;
+          offsetY = (rect.height - contentH) / 2;
+        }
+        var px = (canvasX - offsetX) * W / contentW;
+        var py = (canvasY - offsetY) * H / contentH;
+        if (px < 0 || px > W || py < 0 || py > H) return null;
+        for (var i = 0; i < propHitboxes.length; i++) {
+          var hb = propHitboxes[i];
+          if (px >= hb.x && px <= hb.x + hb.w && py >= hb.y && py <= hb.y + hb.h) {
+            return hb.id;
+          }
+        }
+        return null;
+      },
+      selectOption: function(optId, correct, onDone) {
+        isCorrect = correct;
+        hideDialogue();
+        removePropLabels();
+        var scene = choosingScene || story.scenes[story.scenes.length - 1];
+        var birdActor = null;
+        if (scene.actors) {
+          birdActor = scene.actors.find(function(a) { return a.type === 'bird'; });
+        }
+        flyStart = birdActor ? { x: birdActor.x, y: birdActor.y } : { x: birdPos.x, y: birdPos.y };
+        flyTarget = story.targets[optId];
+        flyFrame = 0; state = 'flying';
+        onAnimDone = function() {
+          showResultDialogue(correct ? story.correctDialogue : story.wrongDialogue);
+          onDone();
+        };
+      },
+      stop: function() {
+        if (timer) { clearInterval(timer); timer = null; }
+        removePropLabels();
+        ctx = null; state = 'idle';
+      },
+      _startTimer: function() {
+        if (timer) { clearInterval(timer); timer = null; }
+        timer = setInterval(render, 250);
+      }
+    };
+  })();
+
+  // ========== Quiz Engine ==========
+  let quizState = { current: 0, answers: [], score: 0, locked: false };
+
+  function enterQuizLandscape() {
+    var overlay = document.getElementById('quizLandscapeOverlay');
+    var inner = document.getElementById('quizLandscapeInner');
+    var qs = document.getElementById('quizQuestionScreen');
+    var frame = document.getElementById('phoneFrame');
+    inner.innerHTML = '';
+    inner.appendChild(qs);
+    qs.style.display = '';
+    overlay.style.display = '';
+
+    // 动画旋转手机框 -90deg，结束后用 class 保持
+    frame.style.transition = 'transform 0.4s ease-in-out';
+    frame.style.transform = 'rotate(-90deg)';
+    setTimeout(function() {
+      frame.style.transition = 'none';
+      frame.style.transform = '';
+      frame.classList.add('quiz-rotated');
+    }, 420);
+  }
+
+  function exitQuizLandscape() {
+    var overlay = document.getElementById('quizLandscapeOverlay');
+    var qs = document.getElementById('quizQuestionScreen');
+    var qc = document.getElementById('quizContent');
+    var frame = document.getElementById('phoneFrame');
+
+    // 移除 class，用 inline style 从 -90deg 动画回 0deg
+    frame.classList.remove('quiz-rotated');
+    frame.style.transform = 'rotate(-90deg)';
+    // 强制 reflow 确保起始状态生效
+    void frame.offsetWidth;
+    frame.style.transition = 'transform 0.4s ease-in-out';
+    frame.style.transform = 'rotate(0deg)';
+    setTimeout(function() {
+      frame.style.transition = 'none';
+      frame.style.transform = '';
+      if (qs && qc) qc.appendChild(qs);
+      overlay.style.display = 'none';
+    }, 420);
+  }
+
+  function startQuiz() {
+    quizState = { current: 0, answers: [], score: 0, locked: false };
+    document.getElementById('quizStartScreen').style.display = 'none';
+    document.getElementById('quizResultScreen').style.display = 'none';
+    document.getElementById('quizQuestionScreen').style.display = '';
+    enterQuizLandscape();
+    renderQuizQuestion();
+  }
+
+  function renderQuizQuestion() {
+    var q = QUIZ_QUESTIONS[quizState.current];
+    var total = QUIZ_QUESTIONS.length;
+    var n = quizState.current + 1;
+    document.getElementById('quizTopLabel').textContent = '第 ' + n + ' / ' + total + ' 题';
+    document.getElementById('quizProgressFill').style.width = ((n - 1) / total * 100) + '%';
+
+    StoryQuizPX.stop();
+
+    // Story mode — kids click props in canvas
+    document.getElementById('quizQuestionCard').innerHTML =
+      '<div class="quiz-story-wrapper" id="storyWrapper">' +
+        '<canvas id="storyCanvas" width="168" height="90"></canvas>' +
+      '</div>';
+
+    var canvas = document.getElementById('storyCanvas');
+    StoryQuizPX.init(canvas);
+
+    document.getElementById('storyWrapper').addEventListener('click', function(e) {
+      var rect = canvas.getBoundingClientRect();
+      var cx = e.clientX - rect.left;
+      var cy = e.clientY - rect.top;
+      var hitId = StoryQuizPX.handleCanvasClick(cx, cy);
+      if (hitId) {
+        selectQuizAnswer(hitId);
+        return;
+      }
+      StoryQuizPX.advanceScene();
+    });
+
+    StoryQuizPX.playStory(quizState.current, function() {
+      // choosing state entered — props are now clickable in canvas
+    });
+    quizState.locked = false;
+  }
+
+  function selectQuizAnswer(optId) {
+    if (quizState.locked) return;
+    quizState.locked = true;
+
+    var q = QUIZ_QUESTIONS[quizState.current];
+    var correct = optId === q.answer;
+    quizState.answers.push({ qIndex: quizState.current, selected: optId, correct: correct });
+    if (correct) quizState.score++;
+
+    var total = QUIZ_QUESTIONS.length;
+    document.getElementById('quizProgressFill').style.width = ((quizState.current + 1) / total * 100) + '%';
+
+    StoryQuizPX.selectOption(optId, correct, function() {
+      setTimeout(function() {
+        quizState.current++;
+        if (quizState.current < QUIZ_QUESTIONS.length) renderQuizQuestion();
+        else showQuizResult();
+      }, 2500);
+    });
+  }
+
+  function showQuizResult() {
+    StoryQuizPX.stop();
+    exitQuizLandscape();
+    document.getElementById('quizQuestionScreen').style.display = 'none';
+    document.getElementById('quizResultScreen').style.display = '';
+
+    var total = QUIZ_QUESTIONS.length;
+    var score = quizState.score;
+    document.getElementById('quizScoreRing').textContent = score + '/' + total;
+
+    var ring = document.getElementById('quizScoreRing');
+    var deg = (score / total) * 360;
+    ring.style.background = 'conic-gradient(var(--green) ' + deg + 'deg, var(--gray50) ' + deg + 'deg)';
+    ring.style.webkitBackgroundClip = 'unset';
+
+    var praise = (score === total) ? '完美！满分！' : '继续加油！';
+    document.getElementById('quizPraise').textContent = praise;
+    document.getElementById('quizResultSub').textContent = '宝贝答对了 ' + score + ' 道题目';
+
+    var reviewHtml = quizState.answers.map(function(a, i) {
+      var q = QUIZ_QUESTIONS[a.qIndex];
+      var icon = a.correct ? '✅' : '❌';
+      var correctOpt = q.options.find(function(o) { return o.id === q.answer; });
+      var detail = a.correct ? correctOpt.text : '选了 ' + q.options.find(function(o) { return o.id === a.selected; }).text + '，正确答案: ' + correctOpt.text;
+      return '<div class="quiz-review-item"><span class="quiz-review-icon">' + icon + '</span><span>' + q.question + ' — ' + detail + '</span></div>';
+    }).join('');
+    document.getElementById('quizReviewList').innerHTML = reviewHtml;
+  }
+
+  function confirmQuitQuiz() {
+    if (confirm('确定要退出测评吗？进度不会保存。')) {
+      StoryQuizPX.stop();
+      exitQuizLandscape();
+      document.getElementById('quizStartScreen').style.display = '';
+      document.getElementById('quizQuestionScreen').style.display = 'none';
+      document.getElementById('quizResultScreen').style.display = 'none';
+      navigateTo('childHub');
+    }
+  }
+</script>
+</body>
+</html>
